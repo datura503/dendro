@@ -28,24 +28,28 @@
 
 ### 真实案例性能
 
-复杂鞋底模型，减面前主壳体达到千万面级。2027 年 1 月 1 日在同一台电脑、相同 GH / 3DM 输入及参数下，各运行一次，由 AutoGH 记录。
+复杂鞋底晶格模型，优化版减面前主壳体约 2,149 万面。
 
-| Dendro 组件 | 原版 | 1.1.0 | 耗时变化 |
+| Dendro 组件 | 原版 | 优化版首次 | 优化版复测 |
 | --- | ---: | ---: | ---: |
-| 可识别组件累计 | 124.18 秒 | 64.07 秒 | −48.4% |
-| Volume to Mesh | 53.23 秒 | 27.00 秒 | −49.3% |
-| Volume Union | 51.75 秒 | 27.61 秒 | −46.6% |
-| Volume Intersection | 8.40 秒 | 0.59 秒 | −93.0% |
-| Curve To Volume | 6.01 秒 | 3.15 秒 | −47.6% |
-| Offset Volume | 3.14 秒 | 3.61 秒 | +15.0% |
-| Mesh to Volume | 1.36 秒 | 1.65 秒 | +21.3% |
+| 可识别组件累计 | 124.18 秒 | 64.07 秒 | 68.70 秒 |
+| Volume to Mesh | 53.23 秒 | 27.00 秒 | 27.14 秒 |
+| Volume Union | 51.75 秒 | 27.61 秒 | 32.25 秒 |
+| Volume Intersection | 8.40 秒 | 0.59 秒 | 0.46 秒 |
+| Curve To Volume | 6.01 秒 | 3.15 秒 | 3.00 秒 |
+| Offset Volume | 3.14 秒 | 3.61 秒 | 3.75 秒 |
+| Mesh to Volume | 1.36 秒 | 1.65 秒 | 1.51 秒 |
 
-| 运算阶段 | 原版进程内存峰值 | 1.1.0 进程内存峰值 | 变化 |
+两次优化版实测中，Dendro 可识别组件累计耗时降低约 **44.7%～48.4%**，Volume to Mesh 耗时均约 **27 秒**。
+
+| 运算阶段进程私有内存峰值 | 原版 | 优化版首次 | 优化版复测 |
 | --- | ---: | ---: | ---: |
-| Volume Union | 24.06 GB | 7.46 GB | −69.0% |
-| Volume to Mesh | 30.23 GB | 11.79 GB | −61.0% |
+| Volume Union | 24.06 GB | 7.46 GB | 7.77 GB |
+| Volume to Mesh | 30.23 GB | 11.79 GB | 11.41 GB |
 
-内存为对应阶段的 Rhino 进程私有内存；耗时按日志可识别组件统计，短时组件捕获存在差异。
+相较原版，Union 阶段峰值降低约 **67.7%～69.0%**，Volume to Mesh 阶段降低约 **61.0%～62.3%**。
+
+内存为对应阶段的 Rhino 进程私有内存；耗时按 AutoGH 日志可识别组件统计，短时组件捕获存在差异。
 
 ### 已知问题
 
@@ -93,24 +97,28 @@ See the [full list of 60 improvements](OPTIMIZATIONS.en.md).
 
 ### Real-world performance
 
-A complex shoe-sole model with a main shell containing tens of millions of faces before mesh reduction. Each version was run once on January 1, 2027, on the same computer with identical GH / 3DM inputs and parameters, recorded by AutoGH.
+A complex shoe-sole lattice model, with approximately 21.49 million faces in the optimized version's main shell before mesh reduction.
 
-| Dendro component | Original | 1.1.0 | Time change |
+| Dendro component | Original | Optimized: first run | Optimized: repeat run |
 | --- | ---: | ---: | ---: |
-| Identifiable components combined | 124.18 s | 64.07 s | −48.4% |
-| Volume to Mesh | 53.23 s | 27.00 s | −49.3% |
-| Volume Union | 51.75 s | 27.61 s | −46.6% |
-| Volume Intersection | 8.40 s | 0.59 s | −93.0% |
-| Curve To Volume | 6.01 s | 3.15 s | −47.6% |
-| Offset Volume | 3.14 s | 3.61 s | +15.0% |
-| Mesh to Volume | 1.36 s | 1.65 s | +21.3% |
+| Identifiable components combined | 124.18 s | 64.07 s | 68.70 s |
+| Volume to Mesh | 53.23 s | 27.00 s | 27.14 s |
+| Volume Union | 51.75 s | 27.61 s | 32.25 s |
+| Volume Intersection | 8.40 s | 0.59 s | 0.46 s |
+| Curve To Volume | 6.01 s | 3.15 s | 3.00 s |
+| Offset Volume | 3.14 s | 3.61 s | 3.75 s |
+| Mesh to Volume | 1.36 s | 1.65 s | 1.51 s |
 
-| Operation stage | Original peak process memory | 1.1.0 peak process memory | Change |
+Across the two optimized runs, combined identifiable Dendro component time decreased by approximately **44.7–48.4%**, while Volume to Mesh took approximately **27 seconds** in both runs.
+
+| Peak process private memory by stage | Original | Optimized: first run | Optimized: repeat run |
 | --- | ---: | ---: | ---: |
-| Volume Union | 24.06 GB | 7.46 GB | −69.0% |
-| Volume to Mesh | 30.23 GB | 11.79 GB | −61.0% |
+| Volume Union | 24.06 GB | 7.46 GB | 7.77 GB |
+| Volume to Mesh | 30.23 GB | 11.79 GB | 11.41 GB |
 
-Memory figures are Rhino process private memory during each stage. Timing covers components identifiable in the logs; capture of short-running components differed between runs.
+Compared with the original, peak memory decreased by approximately **67.7–69.0%** during Union and **61.0–62.3%** during Volume to Mesh.
+
+Memory figures are Rhino process private memory during each stage. Timing covers components identifiable in the AutoGH logs; capture of short-running components differed between runs.
 
 ### Known issue
 
