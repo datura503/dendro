@@ -49,7 +49,14 @@
 
 ### 已知问题
 
-该案例两版输出存在几何差异：筛选后的主壳体由 1,704 万面增至 2,149 万面，原因正在调查。上述性能数据包含这一输出差异。薄壁、细杆和孔洞模型请检查结果。
+该案例筛选后的主壳体由 17,044,868 面增至 21,491,108 面（+26.09%）。此前调查定位了以下重点因素：
+
+- **曲线采样间距增大**：原版间距为半径的 0.25 倍，新版基础间距为 `min(半径 × 0.5, √(半径 × 体素尺寸))`，弯曲处再细分。球体采样变疏可能增加管状表面的细微起伏，使自适应网格需要更多面；独立直杆实验已观察到部分参数下面数增加约 4%～5%。
+- **跨精度布尔改用距离场重建**：案例混用了 0.1 mm 和 0.2 mm 体素。新版以 `levelSetRebuild` 替代原版的插值重采样，可能改变细杆连接、孔洞及局部表面。独立实验确认这一路径会改变面数，增减方向取决于模型。
+- **网格自适应提取放大表面差异**：案例的 Adaptivity 为 0.1；前述局部起伏和连接变化可能改变面合并结果，即使参数不变，输出面数也会变化。
+- **主壳体统计口径发生切换**：下游 MshReduce+ 从按表面积筛选切换为按体积筛选。因此，445 万面是筛选后的主壳体面数差，并非 Dendro 原始输出总面数差；部分分离结构也可能重新连接到主壳体，尚待确认。
+
+这不是已确认的“精度提升”。此前 12 组相同点输入、无跨精度布尔的基础对照中，两版面数一致，OpenVDB 升级本身不是目前的首要怀疑因素；该案例 IsoValue 为 0，且未启用 Repair / Clean，二者不是当前调查的主要原因。上述因素对完整案例差异的各自贡献尚未分离，性能数据包含这一输出差异。使用薄壁、细杆和孔洞模型时，请检查局部几何。
 
 ### 使用与构建
 
@@ -110,7 +117,14 @@ Memory figures are Rhino process private memory during each stage. Timing covers
 
 ### Known issue
 
-The two versions produced different geometry in this case: the selected main shell increased from approximately 17.04 million to 21.49 million faces. The cause is under investigation, and the performance figures include this output difference. Check results for thin walls, slender members and holes.
+The selected main shell increased from 17,044,868 to 21,491,108 faces (+26.09%). The earlier investigation identified these leading factors:
+
+- **Wider curve sampling intervals:** the original spacing was radius × 0.25; the new base spacing is `min(radius × 0.5, √(radius × voxel size))`, with further subdivision in curved regions. Sparser sphere samples can introduce small surface undulations that require more adaptive mesh faces. Independent straight-rod tests showed approximately 4–5% more faces for some parameters.
+- **Level-set rebuilding for mixed-resolution booleans:** the case combines 0.1 mm and 0.2 mm voxels. The new path uses `levelSetRebuild` instead of the original interpolation-based resampling, potentially changing strut connections, holes and local surfaces. Independent tests confirmed face-count changes in either direction, depending on the model.
+- **Adaptive meshing can amplify surface differences:** the case uses Adaptivity = 0.1. Local undulations and connectivity changes can alter face merging even when this parameter remains unchanged.
+- **Main-shell selection changed downstream:** MshReduce+ switched from area-based to volume-based selection. The 4.45-million-face difference therefore concerns the selected main shell, not Dendro's total raw mesh output. Previously separate structures may also have joined the main shell; this remains unconfirmed.
+
+The increase is not established as an accuracy improvement. In 12 earlier baseline comparisons with identical point inputs and no mixed-resolution booleans, both versions produced identical face counts, so the OpenVDB upgrade itself is not the leading suspect. This case used IsoValue = 0 and did not enable Repair / Clean; neither is a leading explanation. The individual contributions to the full-case difference have not yet been isolated, and the performance figures include this output difference. Check local geometry in thin walls, slender members and holes.
 
 ### Usage and building
 
