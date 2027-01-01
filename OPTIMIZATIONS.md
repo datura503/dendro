@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="./OPTIMIZATIONS.md"><kbd>简体中文</kbd></a>
+  &nbsp;|&nbsp;
+  <a href="./OPTIMIZATIONS.en.md"><kbd>English</kbd></a>
+</p>
+
 # 优化升级清单
 
 本分支包含以下 60 项源码优化与升级，覆盖资源管理、运算、输出、调度、精度和构建。

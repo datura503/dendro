@@ -20,7 +20,7 @@ An OpenVDB-based volumetric modeling plugin for Rhino / Grasshopper. This commun
 - **Repair and cleanup:** added an optional **Repair / Clean (R)** input to Volume to Mesh, disabled by default, for normals, degenerate faces and qualifying small shells.
 - **Dependencies:** upgraded to OpenVDB 13.2.0 and updated Windows build and dependency configuration.
 
-See the [full list of 60 improvements](OPTIMIZATIONS.md) (Chinese).
+See the [full list of 60 improvements](OPTIMIZATIONS.en.md).
 
 ## Real-world performance
 
