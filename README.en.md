@@ -10,6 +10,8 @@ An OpenVDB-based volumetric modeling plugin for Rhino / Grasshopper. This commun
 
 **Version: 1.1.0 · Platform: Windows x64 / Rhino 8 / Grasshopper**
 
+This optimized version currently does not support macOS. No Mac installation package is available.
+
 ## Main improvements
 
 - **Memory management:** corrected native buffer release, reduced duplicate volume, mesh and particle data copies, and cleaned up temporary results from failed or canceled tasks.

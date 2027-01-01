@@ -12,6 +12,8 @@
 
 **版本：1.1.0 · 平台：Windows x64 / Rhino 8 / Grasshopper**
 
+本优化版本目前不支持 macOS，也未提供 Mac 安装包。
+
 ### 主要升级
 
 - **内存管理**：修正原生缓冲释放，减少体积、网格及粒子数据的重复复制，清理失败和取消任务的临时结果。
@@ -70,6 +72,8 @@
 An OpenVDB-based volumetric modeling plugin for Rhino / Grasshopper. This community fork builds on [ryein/dendro](https://github.com/ryein/dendro), focusing on performance, memory management and stability during repeated computation.
 
 **Version: 1.1.0 · Platform: Windows x64 / Rhino 8 / Grasshopper**
+
+This optimized version currently does not support macOS. No Mac installation package is available.
 
 ### Main improvements
 
