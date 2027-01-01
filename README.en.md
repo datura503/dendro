@@ -47,13 +47,11 @@ Memory figures are Rhino process private memory during each stage. Timing covers
 
 ## Known issue
 
-The selected main shell increased from 17,044,868 to 21,491,108 faces (+26.09%). The earlier investigation identified these leading factors:
+Some models may differ from the original version in local geometry and output face count. The following changes are potential contributors:
 
-- **Wider curve sampling intervals:** the original spacing was radius × 0.25; the new base spacing is `min(radius × 0.5, √(radius × voxel size))`, with further subdivision in curved regions. Sparser sphere samples can introduce small surface undulations that require more adaptive mesh faces. Independent straight-rod tests showed approximately 4–5% more faces for some parameters.
-- **Level-set rebuilding for mixed-resolution booleans:** the case combines 0.1 mm and 0.2 mm voxels. The new path uses `levelSetRebuild` instead of the original interpolation-based resampling, potentially changing strut connections, holes and local surfaces. Independent tests confirmed face-count changes in either direction, depending on the model.
-- **Adaptive meshing can amplify surface differences:** the case uses Adaptivity = 0.1. Local undulations and connectivity changes can alter face merging even when this parameter remains unchanged.
-
-The increase is not established as an accuracy improvement. In 12 earlier baseline comparisons with identical point inputs and no mixed-resolution booleans, both versions produced identical face counts, so the OpenVDB upgrade itself is not the leading suspect. This case used IsoValue = 0 and did not enable Repair / Clean; neither is a leading explanation. The individual contributions to the full-case difference have not yet been isolated, and the performance figures include this output difference. Check local geometry in thin walls, slender members and holes.
+- **Curve sampling:** base spacing changed from radius × 0.25 to `min(radius × 0.5, √(radius × voxel size))`, with further subdivision in curved regions. Sparser sphere samples can introduce small surface undulations, affecting strut shape and output face count.
+- **Mixed-resolution booleans:** when volumes with different voxel sizes or coordinate transforms are combined, the new path rebuilds the level set using `levelSetRebuild`. This can alter thin walls, strut connections, small holes and local surfaces.
+- **Adaptive meshing:** local surface undulations and connectivity changes affect face merging, so output face counts may increase or decrease even with the same Adaptivity setting.
 
 ## Usage and building
 

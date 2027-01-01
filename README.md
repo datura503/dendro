@@ -49,13 +49,11 @@
 
 ### 已知问题
 
-该案例筛选后的主壳体由 17,044,868 面增至 21,491,108 面（+26.09%）。此前调查定位了以下重点因素：
+部分模型的局部几何和输出面数可能与原版不同，主要可能涉及以下改动：
 
-- **曲线采样间距增大**：原版间距为半径的 0.25 倍，新版基础间距为 `min(半径 × 0.5, √(半径 × 体素尺寸))`，弯曲处再细分。球体采样变疏可能增加管状表面的细微起伏，使自适应网格需要更多面；独立直杆实验已观察到部分参数下面数增加约 4%～5%。
-- **跨精度布尔改用距离场重建**：案例混用了 0.1 mm 和 0.2 mm 体素。新版以 `levelSetRebuild` 替代原版的插值重采样，可能改变细杆连接、孔洞及局部表面。独立实验确认这一路径会改变面数，增减方向取决于模型。
-- **网格自适应提取放大表面差异**：案例的 Adaptivity 为 0.1；前述局部起伏和连接变化可能改变面合并结果，即使参数不变，输出面数也会变化。
-
-这不是已确认的“精度提升”。此前 12 组相同点输入、无跨精度布尔的基础对照中，两版面数一致，OpenVDB 升级本身不是目前的首要怀疑因素；该案例 IsoValue 为 0，且未启用 Repair / Clean，二者不是当前调查的主要原因。上述因素对完整案例差异的各自贡献尚未分离，性能数据包含这一输出差异。使用薄壁、细杆和孔洞模型时，请检查局部几何。
+- **曲线采样**：基础间距由半径的 0.25 倍改为 `min(半径 × 0.5, √(半径 × 体素尺寸))`，并在弯曲处细分。较疏的球体采样可能增加管状表面的细微起伏，影响细杆外形及输出面数。
+- **跨精度布尔运算**：不同体素尺寸或坐标变换的体积进行布尔运算时，新版使用 `levelSetRebuild` 重建距离场，可能改变薄壁、细杆连接、微小孔洞和局部表面。
+- **自适应网格提取**：局部表面起伏和连接变化会影响面合并，因此即使 Adaptivity 参数相同，输出面数仍可能增加或减少。
 
 ### 使用与构建
 
@@ -116,13 +114,11 @@ Memory figures are Rhino process private memory during each stage. Timing covers
 
 ### Known issue
 
-The selected main shell increased from 17,044,868 to 21,491,108 faces (+26.09%). The earlier investigation identified these leading factors:
+Some models may differ from the original version in local geometry and output face count. The following changes are potential contributors:
 
-- **Wider curve sampling intervals:** the original spacing was radius × 0.25; the new base spacing is `min(radius × 0.5, √(radius × voxel size))`, with further subdivision in curved regions. Sparser sphere samples can introduce small surface undulations that require more adaptive mesh faces. Independent straight-rod tests showed approximately 4–5% more faces for some parameters.
-- **Level-set rebuilding for mixed-resolution booleans:** the case combines 0.1 mm and 0.2 mm voxels. The new path uses `levelSetRebuild` instead of the original interpolation-based resampling, potentially changing strut connections, holes and local surfaces. Independent tests confirmed face-count changes in either direction, depending on the model.
-- **Adaptive meshing can amplify surface differences:** the case uses Adaptivity = 0.1. Local undulations and connectivity changes can alter face merging even when this parameter remains unchanged.
-
-The increase is not established as an accuracy improvement. In 12 earlier baseline comparisons with identical point inputs and no mixed-resolution booleans, both versions produced identical face counts, so the OpenVDB upgrade itself is not the leading suspect. This case used IsoValue = 0 and did not enable Repair / Clean; neither is a leading explanation. The individual contributions to the full-case difference have not yet been isolated, and the performance figures include this output difference. Check local geometry in thin walls, slender members and holes.
+- **Curve sampling:** base spacing changed from radius × 0.25 to `min(radius × 0.5, √(radius × voxel size))`, with further subdivision in curved regions. Sparser sphere samples can introduce small surface undulations, affecting strut shape and output face count.
+- **Mixed-resolution booleans:** when volumes with different voxel sizes or coordinate transforms are combined, the new path rebuilds the level set using `levelSetRebuild`. This can alter thin walls, strut connections, small holes and local surfaces.
+- **Adaptive meshing:** local surface undulations and connectivity changes affect face merging, so output face counts may increase or decrease even with the same Adaptivity setting.
 
 ### Usage and building
 
