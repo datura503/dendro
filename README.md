@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="./README.md"><kbd>简体中文</kbd></a>
+  &nbsp;|&nbsp;
+  <a href="./README.en.md"><kbd>English</kbd></a>
+</p>
+
 # Dendro
 
 基于 OpenVDB 的 Rhino / Grasshopper 体积建模插件。本项目基于 [ryein/dendro](https://github.com/ryein/dendro) 优化，重点提升计算效率、内存管理和重复运算稳定性。
