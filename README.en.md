@@ -1,7 +1,7 @@
 <p align="center">
-  <a href="./README.md"><kbd>简体中文</kbd></a>
+  <a href="https://github.com/datura503/dendro#简体中文"><kbd>简体中文</kbd></a>
   &nbsp;|&nbsp;
-  <a href="./README.en.md"><kbd>English</kbd></a>
+  <a href="https://github.com/datura503/dendro#english"><kbd>English</kbd></a>
 </p>
 
 # Dendro
@@ -51,9 +51,9 @@ The two versions produced different geometry in this case: the selected main she
 
 Original component names and existing ports are retained; the version number identifies this update. Back up and move the original version out of the loading path before installation to avoid duplicate component GUIDs.
 
-- [Installation](INSTALL.md) (Chinese)
-- [Building from source](BUILDING.md) (Chinese)
-- [Changelog](CHANGELOG.md) (Chinese)
+- [Installation](INSTALL.en.md)
+- [Building from source](BUILDING.en.md)
+- [Changelog](CHANGELOG.en.md)
 
 When reporting an issue, include the version, reproduction steps and a minimal GH file that you can share.
 

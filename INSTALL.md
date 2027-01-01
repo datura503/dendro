@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="./INSTALL.md"><kbd>简体中文</kbd></a>
+  &nbsp;|&nbsp;
+  <a href="./INSTALL.en.md"><kbd>English</kbd></a>
+</p>
+
 # 安装说明
 
 适用环境：Windows x64、Rhino 8 / Grasshopper。

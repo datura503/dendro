@@ -1,16 +1,18 @@
 <p align="center">
-  <a href="./README.md"><kbd>简体中文</kbd></a>
+  <a href="#简体中文"><kbd>简体中文</kbd></a>
   &nbsp;|&nbsp;
-  <a href="./README.en.md"><kbd>English</kbd></a>
+  <a href="#english"><kbd>English</kbd></a>
 </p>
 
 # Dendro
+
+## 简体中文
 
 基于 OpenVDB 的 Rhino / Grasshopper 体积建模插件。本项目基于 [ryein/dendro](https://github.com/ryein/dendro) 优化，重点提升计算效率、内存管理和重复运算稳定性。
 
 **版本：1.1.0 · 平台：Windows x64 / Rhino 8 / Grasshopper**
 
-## 主要升级
+### 主要升级
 
 - **内存管理**：修正原生缓冲释放，减少体积、网格及粒子数据的重复复制，清理失败和取消任务的临时结果。
 - **布尔运算**：跳过不必要的重采样，增加对齐缓存和空间范围快速判断，修复重复自并集，减少连续运算的重复整理。
@@ -22,7 +24,7 @@
 
 完整列表见 [60 项优化升级清单](OPTIMIZATIONS.md)。
 
-## 真实案例性能
+### 真实案例性能
 
 复杂鞋底模型，减面前主壳体达到千万面级。2027 年 1 月 1 日在同一台电脑、相同 GH / 3DM 输入及参数下，各运行一次，由 AutoGH 记录。
 
@@ -43,11 +45,11 @@
 
 内存为对应阶段的 Rhino 进程私有内存；耗时按日志可识别组件统计，短时组件捕获存在差异。
 
-## 已知问题
+### 已知问题
 
 该案例两版输出存在几何差异：筛选后的主壳体由 1,704 万面增至 2,149 万面，原因正在调查。上述性能数据包含这一输出差异。薄壁、细杆和孔洞模型请检查结果。
 
-## 使用与构建
+### 使用与构建
 
 保留原版组件名称和原有端口，版本通过 1.1.0 区分。安装前备份并移出旧版，避免相同组件 GUID 重复加载。
 
@@ -57,7 +59,66 @@
 
 反馈问题时请提供版本、复现步骤和可分享的最小 GH 文件。
 
-## 致谢与许可证
+### 致谢与许可证
 
 原项目由 **ecr labs** 开发。本项目为独立维护的社区优化版本，保留原作者署名和 [MPL-2.0 许可证](LICENSE)。感谢 Dendro、OpenVDB 及相关依赖的维护者。
+
+---
+
+## English
+
+An OpenVDB-based volumetric modeling plugin for Rhino / Grasshopper. This community fork builds on [ryein/dendro](https://github.com/ryein/dendro), focusing on performance, memory management and stability during repeated computation.
+
+**Version: 1.1.0 · Platform: Windows x64 / Rhino 8 / Grasshopper**
+
+### Main improvements
+
+- **Memory management:** corrected native buffer release, reduced duplicate volume, mesh and particle data copies, and cleaned up temporary results from failed or canceled tasks.
+- **Boolean operations:** skipped unnecessary resampling, added alignment caching and spatial early exits, removed redundant self-union, and reduced repeated cleanup in operation chains.
+- **Mesh output:** generated previews on demand, reused mesh caches, constructed Rhino meshes in batches, and reduced data transfers and repeated normal calculations.
+- **Volume construction and scheduling:** introduced adaptive curve sampling, adjusted task granularity for point clouds and filters, and added bounded background tasks, cancellation and memory-allocation failure retries.
+- **Precision and stability:** improved large-coordinate handling, unified settings and isovalue units, and strengthened input validation and error handling.
+- **Repair and cleanup:** added an optional **Repair / Clean (R)** input to Volume to Mesh, disabled by default, for normals, degenerate faces and qualifying small shells.
+- **Dependencies:** upgraded to OpenVDB 13.2.0 and updated Windows build and dependency configuration.
+
+See the [full list of 60 improvements](OPTIMIZATIONS.en.md).
+
+### Real-world performance
+
+A complex shoe-sole model with a main shell containing tens of millions of faces before mesh reduction. Each version was run once on January 1, 2027, on the same computer with identical GH / 3DM inputs and parameters, recorded by AutoGH.
+
+| Dendro component | Original | 1.1.0 | Time change |
+| --- | ---: | ---: | ---: |
+| Identifiable components combined | 124.18 s | 64.07 s | −48.4% |
+| Volume to Mesh | 53.23 s | 27.00 s | −49.3% |
+| Volume Union | 51.75 s | 27.61 s | −46.6% |
+| Volume Intersection | 8.40 s | 0.59 s | −93.0% |
+| Curve To Volume | 6.01 s | 3.15 s | −47.6% |
+| Offset Volume | 3.14 s | 3.61 s | +15.0% |
+| Mesh to Volume | 1.36 s | 1.65 s | +21.3% |
+
+| Operation stage | Original peak process memory | 1.1.0 peak process memory | Change |
+| --- | ---: | ---: | ---: |
+| Volume Union | 24.06 GB | 7.46 GB | −69.0% |
+| Volume to Mesh | 30.23 GB | 11.79 GB | −61.0% |
+
+Memory figures are Rhino process private memory during each stage. Timing covers components identifiable in the logs; capture of short-running components differed between runs.
+
+### Known issue
+
+The two versions produced different geometry in this case: the selected main shell increased from approximately 17.04 million to 21.49 million faces. The cause is under investigation, and the performance figures include this output difference. Check results for thin walls, slender members and holes.
+
+### Usage and building
+
+Original component names and existing ports are retained; the version number identifies this update. Back up and move the original version out of the loading path before installation to avoid duplicate component GUIDs.
+
+- [Installation](INSTALL.en.md)
+- [Building from source](BUILDING.en.md)
+- [Changelog](CHANGELOG.en.md)
+
+When reporting an issue, include the version, reproduction steps and a minimal GH file that you can share.
+
+### Credits and license
+
+The original project was developed by **ecr labs**. This is an independently maintained community optimization fork that retains the original attribution and [MPL-2.0 license](LICENSE). Thanks to the maintainers of Dendro, OpenVDB and its dependencies.
 

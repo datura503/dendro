@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="./BUILDING.md"><kbd>简体中文</kbd></a>
+  &nbsp;|&nbsp;
+  <a href="./BUILDING.en.md"><kbd>English</kbd></a>
+</p>
+
 # Windows x64 构建
 
 当前构建目标：Rhino 8 / Grasshopper，.NET Framework 4.8，OpenVDB 13.2.0，Release x64。Mac 工程为上游遗留文件，不属于本版本已验证的构建路径。

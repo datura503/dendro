@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="./CHANGELOG.md"><kbd>简体中文</kbd></a>
+  &nbsp;|&nbsp;
+  <a href="./CHANGELOG.en.md"><kbd>English</kbd></a>
+</p>
+
 # 更新记录
 
 ## 1.1.0
