@@ -4,13 +4,13 @@ using Grasshopper.Kernel;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class VolumeOffset : GH_Component {
+    public class VolumeOffset : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the DendroOffset class.
         /// </summary>
         public VolumeOffset () : base ("Offset Volume", "vOffset",
             "Offset a volume by a fixed amount",
-            "Dendro", "Filters") { }
+            DendroGHInfo.Label, "Filters") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -33,32 +33,20 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume volume = new DendroVolume ();
-            DendroMask vMask = new DendroMask ();
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
+            DendroVolume volume = null;
+            DendroMask vMask = null;
             double oAmount = 0.0;
 
-            if (!DA.GetData (0, ref volume)) return;
-            if (!DA.GetData (1, ref oAmount)) return;
+            if (!DA.GetData (0, ref volume)) return null;
+            if (!DA.GetData (1, ref oAmount)) return null;
             DA.GetData (2, ref vMask);
-
-            if (vMask == null) return;
-
-            DendroVolume offset = new DendroVolume();
-
-            if (vMask.IsValid) {
-                offset = volume.Offset (oAmount, vMask);
-            }
-            else {
-                offset = volume.Offset (oAmount);
+            if (volume == null || !volume.IsValid || (vMask != null && !vMask.IsValid)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Invalid volume or mask.");
+                return null;
             }
 
-            if (!offset.IsValid) {
-                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Offset failed. Make sure all supplied volumes are valid");
-                return;
-            }
-
-            DA.SetData (0, new VolumeGOO (offset));
+            return token => vMask == null ? volume.Offset (oAmount) : volume.Offset (oAmount, vMask);
         }
 
         /// <summary>

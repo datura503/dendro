@@ -8,7 +8,7 @@ namespace DendroGH {
         /// <summary>
         /// Initializes a new instance of the VolumeParam class.
         /// </summary>
-        public VolumeParam () : base (new GH_InstanceDescription ("Volume", "Volume", "Contains a collection of Volumes", "Dendro", "_Types")) { }
+        public VolumeParam () : base (new GH_InstanceDescription ("Volume", "Volume", "Contains a collection of Volumes", DendroGHInfo.Label, "_Types")) { }
 
         /// <summary>
         /// Provides an Icon for the component.

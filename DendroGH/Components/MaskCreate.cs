@@ -10,7 +10,7 @@ namespace DendroGH {
         /// </summary>
         public MaskCreate () : base ("Create Mask", "Mask",
             "Create a mask from a volume to be used in volume filter operations",
-            "Dendro", "Filters") { }
+            DendroGHInfo.Label, "Filters") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -34,17 +34,31 @@ namespace DendroGH {
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
         protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume volume = new DendroVolume ();
+            DendroVolume volume = null;
             double min = 0.0;
             double max = 1.0;
             bool invert = false;
 
             if (!DA.GetData (0, ref volume)) return;
+            if (volume == null || !volume.IsValid) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Mask requires a valid volume");
+                return;
+            }
             if (!DA.GetData (1, ref min)) return;
             if (!DA.GetData (2, ref max)) return;
+
+            if (Double.IsNaN (min) || Double.IsInfinity (min) || Double.IsNaN (max) || Double.IsInfinity (max)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Mask range must be finite numbers");
+                return;
+            }
+            if (min > max) {
+                double swap = min;
+                min = max;
+                max = swap;
+            }
             if (!DA.GetData (3, ref invert)) return;
 
-            if(max < min)
+            if ((float)max <= (float)min || float.IsInfinity ((float)max) || float.IsInfinity ((float)min))
             {
                 AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Max value must be larger than min value");
                 return;
@@ -56,11 +70,12 @@ namespace DendroGH {
             mask.Max = max;
 
             if (!mask.IsValid) {
+                mask.Dispose ();
                 AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Mask creation failed. Is your volume volid?");
                 return;
             }
 
-            DA.SetData (0, new MaskGOO (mask));
+            DA.SetData (0, new MaskGOO (mask, true));
 
         }
 

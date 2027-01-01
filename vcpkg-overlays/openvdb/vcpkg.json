@@ -1,0 +1,8 @@
+{
+  "name": "openvdb",
+  "version": "13.2.0",
+  "description": "OpenVDB core for Dendro",
+  "homepage": "https://www.openvdb.org/",
+  "license": "Apache-2.0",
+  "dependencies": [{"name":"tbb","default-features":false}, "imath", "blosc", "zlib", "zstd", {"name":"vcpkg-cmake","host":true}, {"name":"vcpkg-cmake-config","host":true}]
+}

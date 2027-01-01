@@ -10,15 +10,15 @@ namespace DendroGH {
         /// </summary>
         public VolumeSettings () : base ("Create Settings", "vSettings",
             "Settings for converting different geometry types to and from volumes",
-            "Dendro", "Convert") { }
+            DendroGHInfo.Label, "Convert") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
         /// </summary>
         protected override void RegisterInputParams (GH_Component.GH_InputParamManager pManager) {
-            pManager.AddNumberParameter ("Voxel Size", "S", "Size of voxels in the output volume", GH_ParamAccess.item, 1);
-            pManager.AddNumberParameter ("Bandwidth", "B", "Desired radius in voxel units around the surface", GH_ParamAccess.item, 1);
-            pManager.AddNumberParameter ("Isovalue", "I", "Crossing point of the volume that is considered the surface", GH_ParamAccess.item, 0.0);
+            pManager.AddNumberParameter ("Voxel Size", "S", "Size of voxels in the output volume", GH_ParamAccess.item, 0.5);
+            pManager.AddNumberParameter ("Bandwidth", "B", "Desired radius in voxel units around the surface", GH_ParamAccess.item, 3);
+            pManager.AddNumberParameter ("Isovalue", "I", "Signed distance in model units; positive expands the surface", GH_ParamAccess.item, 0.01);
             pManager.AddNumberParameter ("Adaptivity", "A", "Value range from 0-1. Higher adaptivities will allow more variation " +
                 "in polygon size, resulting in fewer polygons.", GH_ParamAccess.item, 0.1);
         }
@@ -52,7 +52,7 @@ namespace DendroGH {
             vs.IsoValue = isoValue;
             vs.VoxelSize = voxelSize;
 
-            DA.SetData (0, new SettingsGOO (vs));
+            DA.SetData (0, new SettingsGOO (vs.Normalized ()));
         }
 
         /// <summary>

@@ -27,10 +27,10 @@ namespace DendroGH {
         /// </summary>
         /// <param name="vMask">mask to copy from</param>
         public MaskGOO (DendroMask vMask) {
-            if (vMask == null) {
-                vMask = new DendroMask ();
-            }
-            this.Value = new DendroMask (vMask);
+            Value = vMask == null ? new DendroMask () : new DendroMask (vMask);
+        }
+        internal MaskGOO (DendroMask mask, bool takeOwnership) {
+            Value = takeOwnership ? mask : new DendroMask (mask);
         }
 
         /// <summary>
@@ -42,8 +42,7 @@ namespace DendroGH {
                 return new MaskGOO ();
             }
             else {
-                DendroMask mask = new DendroMask (Value);
-                return new MaskGOO (mask);
+                return new MaskGOO (Value);
             }
         }
 
@@ -152,9 +151,8 @@ namespace DendroGH {
             if (!Value.IsValid)
                 return false;
 
-            doc.Objects.AddMesh (Value.Display);
-
-            return true;
+            obj_guid = doc.Objects.AddMesh (Value.Display, att);
+            return obj_guid != Guid.Empty;
         }
 #endregion
 
@@ -204,9 +202,9 @@ namespace DendroGH {
         public override IGH_GeometricGoo Transform (Transform xform) {
             DendroMask mask = new DendroMask (Value);
 
-            mask.Transform (xform);
+            if (!mask.Transform (xform)) { mask.Dispose (); return null; }
 
-            return new MaskGOO (mask);
+            return new MaskGOO (mask, true);
         }
 
         /// <summary>
@@ -215,7 +213,7 @@ namespace DendroGH {
         /// <param name="xmorph">spatial deform</param>
         /// <returns>deformed geometry</returns>
         public override IGH_GeometricGoo Morph (SpaceMorph xmorph) {
-            throw new NotImplementedException ();
+            return null;
         }
 #endregion
 
@@ -226,7 +224,7 @@ namespace DendroGH {
         /// <returns>clipping box for this object</returns>
         public BoundingBox ClippingBox {
             get {
-                return Value.GetBoundingBox ();
+                return Value?.Volume?.Preview?.GetBoundingBox (true) ?? BoundingBox.Empty;
             }
         }
 
@@ -249,7 +247,7 @@ namespace DendroGH {
                 var c = args.Material.Diffuse;
                 c = System.Drawing.Color.FromArgb ((int) (args.Material.Transparency * 255), c);
 
-                args.Pipeline.DrawMeshShaded (Value.Display, args.Material);
+                if (Value.IsValid) args.Pipeline.DrawMeshShaded (Value.Volume.Preview, args.Material);
             }
         }
 #endregion

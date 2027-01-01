@@ -1,16 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Grasshopper.Kernel;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class VolumeIntersection : GH_Component {
+    public class VolumeIntersection : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the VolumeIntersection class.
         /// </summary>
         public VolumeIntersection () : base ("Volume Intersection", "vInt",
             "Perform a intersection operation on a set of volumes",
-            "Dendro", "Intersect") { }
+            DendroGHInfo.Label, "Intersect") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -31,21 +32,18 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume vBase = new DendroVolume ();
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
+            DendroVolume vBase = null;
             List<DendroVolume> vIntersect = new List<DendroVolume> ();
 
-            if (!DA.GetData (0, ref vBase)) return;
-            if (!DA.GetDataList (1, vIntersect)) return;
-
-            DendroVolume csg = vBase.BooleanIntersection (vIntersect);
-
-            if (!csg.IsValid) {
-                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "CSG failed. Make sure all supplied volumes are valid");
-                return;
+            if (!DA.GetData (0, ref vBase)) return null;
+            if (!DA.GetDataList (1, vIntersect)) return null;
+            if (vBase == null || !vBase.IsValid || vIntersect.Count == 0 || vIntersect.Any (v => v == null || !v.IsValid)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Intersection requires valid volumes");
+                return null;
             }
 
-            DA.SetData (0, new VolumeGOO (csg));
+            return token => vBase.Boolean (vIntersect, 2, token);
         }
 
         /// <summary>

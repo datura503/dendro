@@ -27,9 +27,6 @@
     <ClInclude Include="DendroGrid.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="DendroMesh.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="DendroParticle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -45,9 +42,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DendroGrid.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="DendroMesh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

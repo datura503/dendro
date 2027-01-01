@@ -15,18 +15,19 @@ public:
 
 	DendroMesh Duplicate();
 
-	bool IsValid();
+	bool IsValid() const;
 
-	std::vector<openvdb::Vec3s> Vertices();
-	std::vector<openvdb::Vec4I> Faces();
+	const std::vector<openvdb::Vec3s>& Vertices() const;
+	const std::vector<openvdb::Vec4I>& Faces() const;
 
 	void AddVertice(openvdb::Vec3s v);
-	void AddVertice(std::vector<openvdb::Vec3s> v);
+	void AddVertice(const std::vector<openvdb::Vec3s>& v);
 
 	void AddFace(openvdb::Vec4I f);
-	void AddFace(std::vector<openvdb::Vec4I> f);
+	void AddFace(const std::vector<openvdb::Vec4I>& f);
 
 	void Clear();
+	void Reserve(size_t vertices, size_t faces);
 
 private:
 	std::vector<openvdb::Vec3s> mVertices;

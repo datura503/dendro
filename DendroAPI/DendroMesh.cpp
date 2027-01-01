@@ -21,7 +21,7 @@ DendroMesh::~DendroMesh()
 {
 }
 
-bool DendroMesh::IsValid()
+bool DendroMesh::IsValid() const
 {
 	if (mFaces.size() > 0 && mVertices.size() > 0) {
 		return true;
@@ -30,12 +30,12 @@ bool DendroMesh::IsValid()
 	return false;
 }
 
-std::vector<openvdb::Vec3s> DendroMesh::Vertices()
+const std::vector<openvdb::Vec3s>& DendroMesh::Vertices() const
 {
 	return mVertices;
 }
 
-std::vector<openvdb::Vec4I> DendroMesh::Faces()
+const std::vector<openvdb::Vec4I>& DendroMesh::Faces() const
 {
 	return mFaces;
 }
@@ -45,7 +45,7 @@ void DendroMesh::AddVertice(openvdb::Vec3s v)
 	mVertices.push_back(v);
 }
 
-void DendroMesh::AddVertice(std::vector<openvdb::Vec3s> v)
+void DendroMesh::AddVertice(const std::vector<openvdb::Vec3s>& v)
 {
 	mVertices.insert(mVertices.end(), v.begin(), v.end());
 }
@@ -55,7 +55,7 @@ void DendroMesh::AddFace(openvdb::Vec4I f)
 	mFaces.push_back(f);
 }
 
-void DendroMesh::AddFace(std::vector<openvdb::Vec4I> f)
+void DendroMesh::AddFace(const std::vector<openvdb::Vec4I>& f)
 {
 	mFaces.insert(mFaces.end(), f.begin(), f.end());
 }
@@ -64,5 +64,11 @@ void DendroMesh::Clear()
 {
 	mVertices.clear();
 	mFaces.clear();
+}
+
+void DendroMesh::Reserve(size_t vertices, size_t faces)
+{
+	mVertices.reserve(vertices);
+	mFaces.reserve(faces);
 }
 

@@ -4,7 +4,7 @@
 #ifndef __DENDROAPI_H__
 #define __DENDROAPI_H__
 
-#include "DendroGrid.h"
+class DendroGrid;
 
 #ifdef _WIN32
 #ifdef DENDROAPI_EXPORTS
@@ -23,20 +23,34 @@ extern "C" {
 	extern DENDRO_API DendroGrid* DendroCreate();
 	extern DENDRO_API void DendroDelete(DendroGrid* grid);
 	extern DENDRO_API DendroGrid* DendroDuplicate(DendroGrid * grid);
+	extern DENDRO_API bool DendroIsValidGrid(DendroGrid * grid);
 
 	extern DENDRO_API bool DendroRead(DendroGrid * grid, const char * filename);
 	extern DENDRO_API bool DendroWrite(DendroGrid * grid, const char * filename);
 
 	// volume conversion methods
+    extern DENDRO_API bool DendroPointsCancelable(DendroGrid*,double*,int,double*,int,double,double,int(*)());
+    extern DENDRO_API bool DendroClosest64(DendroGrid*,double*,int);
+    extern DENDRO_API bool DendroPreviewSize(DendroGrid*,int*,int*);
+    extern DENDRO_API long long DendroBytes(DendroGrid*);
 	extern DENDRO_API bool DendroFromPoints(DendroGrid * grid, double *vPoints, int pCount, double *vRadius, int rCount, double voxelSize, double bandwidth);
 	extern DENDRO_API bool DendroFromMesh(DendroGrid * grid, float* vPoints, int vCount, int * vFaces, int fCount, double voxelSize, double bandwidth);
 
 	// volume render methods
+	extern DENDRO_API bool DendroFromMesh64(DendroGrid*, const double*, int, const int*, int, double, double);
+	extern DENDRO_API bool DendroMeshSize(DendroGrid*, double, double, int*, int*);
+	extern DENDRO_API bool DendroCopyMesh(DendroGrid*, double*, int, int*, int);
+	extern DENDRO_API void DendroClearMesh(DendroGrid*);
+	extern DENDRO_API bool DendroCsg(DendroGrid*, DendroGrid*, int, bool);
+    extern DENDRO_API int DendroCsgStatus(DendroGrid*, DendroGrid*, int, bool);
+    extern DENDRO_API void DendroSerial(bool);
+    extern DENDRO_API bool DendroAllocationFailed();
 	extern DENDRO_API void DendroToMesh(DendroGrid * grid);
 	extern DENDRO_API void DendroToMeshSettings(DendroGrid * grid, double isovalue, double adaptivity);
 
 	extern DENDRO_API float* DendroVertexBuffer(DendroGrid * grid, int* size);
 	extern DENDRO_API int* DendroFaceBuffer(DendroGrid * grid, int* size);
+	extern DENDRO_API void DendroFreeBuffer(void* buffer);
 
 	// volume transformation methods
 	extern DENDRO_API bool DendroTransform(DendroGrid * grid, double* matrix, int mCount);

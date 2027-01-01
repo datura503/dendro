@@ -37,6 +37,10 @@ namespace DendroGH {
             }
         }
 
+        public VolumeGOO (DendroVolume volume, bool takeOwnership) {
+            Value = volume == null ? new DendroVolume () : takeOwnership ? volume : new DendroVolume (volume);
+        }
+
         /// <summary>
         /// make a complete duplicate of this instance
         /// </summary>
@@ -47,7 +51,7 @@ namespace DendroGH {
             }
             else {
                 DendroVolume volume = new DendroVolume (this.Value);
-                return new VolumeGOO (volume);
+                return new VolumeGOO (volume, true);
             }
         }
 
@@ -157,9 +161,8 @@ namespace DendroGH {
             if (!Value.IsValid)
                 return false;
 
-            doc.Objects.AddMesh (Value.Display);
-
-            return true;
+            obj_guid = doc.Objects.AddMesh (Value.Display, att);
+            return obj_guid != Guid.Empty;
         }
 #endregion
 
@@ -189,13 +192,13 @@ namespace DendroGH {
 
             if (typeof(Q).IsAssignableFrom(typeof(GH_Mesh)))
             {
-                target = (Q)(object)new GH_Mesh(Value.Display);
+                target = (Q)(object)new GH_Mesh(Value.Display.DuplicateMesh ());
                 return true;
             }
 
             if (typeof(Q) == typeof(Mesh) || typeof(Q) == typeof(GeometryBase))
             {
-                target = (Q)(object)Value.Display;
+                target = (Q)(object)Value.Display.DuplicateMesh ();
                 return true;
             }
 
@@ -223,9 +226,9 @@ namespace DendroGH {
         public override IGH_GeometricGoo Transform (Transform xform) {
             DendroVolume vol = new DendroVolume (Value);
 
-            vol.Transform (xform);
+            if (!vol.Transform (xform)) { vol.Dispose (); return null; }
 
-            return new VolumeGOO (vol);
+            return new VolumeGOO (vol, true);
         }
 
         /// <summary>
@@ -234,7 +237,7 @@ namespace DendroGH {
         /// <param name="xmorph">spatial deform</param>
         /// <returns>deformed geometry</returns>
         public override IGH_GeometricGoo Morph (SpaceMorph xmorph) {
-            throw new NotImplementedException ();
+            return null;
         }
 #endregion
 
@@ -245,7 +248,7 @@ namespace DendroGH {
         /// <returns>clipping box for this object</returns>
         public BoundingBox ClippingBox {
             get {
-                return Value.GetBoundingBox ();
+                return Value?.Preview?.GetBoundingBox (true) ?? BoundingBox.Empty;
             }
         }
 
@@ -268,7 +271,7 @@ namespace DendroGH {
                 var c = args.Material.Diffuse;
                 c = System.Drawing.Color.FromArgb ((int) (args.Material.Transparency * 255), c);
 
-                args.Pipeline.DrawMeshShaded (Value.Display, args.Material);
+                if (Value.IsValid) args.Pipeline.DrawMeshShaded (Value.Preview, args.Material);
             }
         }
 #endregion

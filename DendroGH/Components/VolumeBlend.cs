@@ -4,13 +4,13 @@ using Grasshopper.Kernel;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class VolumeBlend : GH_Component {
+    public class VolumeBlend : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the VolumeBlend class.
         /// </summary>
         public VolumeBlend() : base ("Volume Blend", "vBlend",
             "Blend between two volumes",
-            "Dendro", "Filters") { }
+            DendroGHInfo.Label, "Filters") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -35,39 +35,24 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume vBegin = new DendroVolume ();
-            DendroVolume vEnd = new DendroVolume ();
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
+            DendroVolume vBegin = null;
+            DendroVolume vEnd = null;
             double vParam = 0.0;
             double vTime = 0.0;
-            DendroMask vMask = new DendroMask ();
+            DendroMask vMask = null;
 
-            if (!DA.GetData (0, ref vBegin)) return;
-            if (!DA.GetData (1, ref vEnd)) return;
-            if (!DA.GetData(2, ref vParam)) return;
-            if (!DA.GetData(3, ref vTime)) return;
+            if (!DA.GetData (0, ref vBegin)) return null;
+            if (!DA.GetData (1, ref vEnd)) return null;
+            if (!DA.GetData(2, ref vParam)) return null;
+            if (!DA.GetData(3, ref vTime)) return null;
             DA.GetData (4, ref vMask);
-
-            if (vMask == null) return;
-
-            DendroVolume blend = new DendroVolume();
-
-            if (vMask.IsValid)
-            {
-                blend = vBegin.Blend(vEnd, vParam, vTime, vMask);
-            }
-            else
-            {
-                blend = vBegin.Blend(vEnd, vParam, vTime);
+            if (vEnd == null || !vEnd.IsValid || vBegin == null || !vBegin.IsValid || (vMask != null && !vMask.IsValid)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Invalid volume or mask.");
+                return null;
             }
 
-            if (!blend.IsValid)
-            {
-                AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Blend failed. Make sure all supplied volumes are valid");
-                return;
-            }
-
-            DA.SetData(0, new VolumeGOO(blend));
+            return token => vMask == null ? vBegin.Blend (vEnd, vParam, vTime) : vBegin.Blend (vEnd, vParam, vTime, vMask);
         }
 
         /// <summary>

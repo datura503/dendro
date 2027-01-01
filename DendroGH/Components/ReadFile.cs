@@ -10,7 +10,7 @@ namespace DendroGH {
         /// </summary>
         public ReadFile () : base ("Read Volume", "vRead",
             "Read a volume file and create a volume",
-            "Dendro", "IO") { }
+            DendroGHInfo.Label, "IO") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -39,20 +39,16 @@ namespace DendroGH {
             if (!DA.GetData (0, ref filepath)) return;
             if (!DA.GetData(1, ref isRead)) return;
 
-            DendroVolume volume = new DendroVolume();
-
-            if (isRead)
+            if (!isRead) return;
+            DendroVolume volume = new DendroVolume(filepath);
+            if (!volume.IsValid)
             {
-                volume = new DendroVolume(filepath);
-
-                if (!volume.IsValid)
-                {
-                    AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Read failed. Make sure you supplied valid *.VDB file. If file wasn't output from Dendro, make sure your source outputs volume as a float grid");
-                    return;
-                }
+                volume.Dispose ();
+                AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Read failed. Make sure you supplied valid *.VDB file. If file wasn't output from Dendro, make sure your source outputs volume as a float grid");
+                return;
             }
 
-            DA.SetData (0, new VolumeGOO (volume));
+            if (!DA.SetData (0, new VolumeGOO (volume, true))) volume.Dispose ();
 
         }
 

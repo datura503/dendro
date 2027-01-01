@@ -4,13 +4,13 @@ using Grasshopper.Kernel;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class VolumeSmooth : GH_Component {
+    public class VolumeSmooth : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the ovdbSmooth class.
         /// </summary>
         public VolumeSmooth () : base ("Smooth Volume", "vSmooth",
             "Apply smoothing to volume",
-            "Dendro", "Filters") { }
+            DendroGHInfo.Label, "Filters") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -35,39 +35,24 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume sVolume = new DendroVolume ();
-            DendroMask vMask = new DendroMask ();
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
+            DendroVolume sVolume = null;
+            DendroMask vMask = null;
             int sType = 1;
             int sIterations = 1;
             int sWidth = 1;
 
-            if (!DA.GetData (0, ref sVolume)) return;
-            if (!DA.GetData (1, ref sWidth)) return;
-            if (!DA.GetData (2, ref sType)) return;
-            if (!DA.GetData (3, ref sIterations)) return;
+            if (!DA.GetData (0, ref sVolume)) return null;
+            if (!DA.GetData (1, ref sWidth)) return null;
+            if (!DA.GetData (2, ref sType)) return null;
+            if (!DA.GetData (3, ref sIterations)) return null;
             DA.GetData (4, ref vMask);
-
-            if (vMask == null) return;
-
-            DendroVolume smooth = new DendroVolume();
-
-            if (vMask.IsValid)
-            {
-                smooth = sVolume.Smooth(sType, sIterations, vMask, sWidth);
-            }
-            else
-            {
-                smooth = sVolume.Smooth(sType, sIterations, sWidth);
+            if (sVolume == null || !sVolume.IsValid || (vMask != null && !vMask.IsValid)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Invalid volume or mask.");
+                return null;
             }
 
-            if (!smooth.IsValid)
-            {
-                AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Smooth failed. Make sure all supplied volumes are valid");
-                return;
-            }
-
-            DA.SetData (0, new VolumeGOO (smooth));
+            return token => vMask == null ? sVolume.Smooth (sType, sIterations, sWidth) : sVolume.Smooth (sType, sIterations, vMask, sWidth);
 
         }
 

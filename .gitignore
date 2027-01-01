@@ -346,3 +346,12 @@ ASALocalRun/
 
 # cmake build output
 DendroAPI/build/
+# Local dependencies, build trees and release outputs
+/packages/
+/vcpkg_installed/
+/.tools/
+/build/
+/dist/
+/DendroAPI/build*/
+*.gha
+*.pdb

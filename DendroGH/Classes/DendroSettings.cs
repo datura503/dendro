@@ -11,7 +11,7 @@ namespace DendroGH {
 
 #region Members
         private double mAdaptivity = 0.1; // higher adaptivity will allow more variation in polygon size, resulting in fewer polygons
-        private double mBandwidth = 1.0; // desired radius in voxel units around the surface
+        private double mBandwidth = 3.0; // desired radius in voxel units around the surface
         private double mIsovalue = 0.01; // crossing point of the volume that is considered the surface
         private double mVoxelSize = 0.5; // size of voxels in the output volume
 #endregion Members
@@ -27,6 +27,7 @@ namespace DendroGH {
         /// </summary>
         /// <param name="ds">settings to copy from</param>
         public DendroSettings (DendroSettings ds) {
+            if (ds == null) return;
             this.mAdaptivity = ds.Adaptivity;
             this.mBandwidth = ds.Bandwidth;
             this.mIsovalue = ds.IsoValue;
@@ -69,6 +70,20 @@ namespace DendroGH {
         public double Adaptivity {
             get { return this.mAdaptivity; }
             set { this.mAdaptivity = value; }
+        }
+
+        /// <summary>Returns a validated copy without changing the caller's settings object.</summary>
+        public DendroSettings Normalized () {
+            DendroSettings result = new DendroSettings ();
+            result.VoxelSize = IsFinite (VoxelSize) ? Math.Max (0.01, VoxelSize) : 0.5;
+            result.Bandwidth = IsFinite (Bandwidth) ? Math.Max (1.0, Bandwidth) : 3.0;
+            result.IsoValue = IsFinite (IsoValue) ? IsoValue : 0.01;
+            result.Adaptivity = IsFinite (Adaptivity) ? Math.Max (0.0, Math.Min (1.0, Adaptivity)) : 0.1;
+            return result;
+        }
+
+        private static bool IsFinite (double value) {
+            return !Double.IsNaN (value) && !Double.IsInfinity (value);
         }
 #endregion Properties
     }

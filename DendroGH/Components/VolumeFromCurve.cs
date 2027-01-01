@@ -6,13 +6,13 @@ using Grasshopper.Kernel.Types;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class CurveToVolume : GH_Component {
+    public class CurveToVolume : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the CurveToVolume class.
         /// </summary>
         public CurveToVolume () : base ("Curve To Volume", "vCurve",
             "Create a volume from a list of curves",
-            "Dendro", "Convert") { }
+            DendroGHInfo.Label, "Convert") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -34,33 +34,24 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
             List<Curve> vCurves = new List<Curve> ();
             List<double> vRadius = new List<double> ();
-            DendroSettings vSettings = new DendroSettings ();
+            DendroSettings vSettings = null;
 
-            if (!DA.GetDataList (0, vCurves)) return;
-            if (!DA.GetDataList (1, vRadius)) return;
-            if (!DA.GetData (2, ref vSettings)) return;
+            if (!DA.GetDataList (0, vCurves)) return null;
+            if (!DA.GetDataList (1, vRadius)) return null;
+            if (!DA.GetData (2, ref vSettings)) return null;
 
-            double minRadius = vSettings.VoxelSize / 0.6667;
-
-            foreach (double radius in vRadius)
-            {
-                if(radius <= minRadius)
-                {
-                    AddRuntimeMessage(GH_RuntimeMessageLevel.Warning, "Radius must be at least 33% larger than voxel size. This will compute but no volume will be created.");
-                }
+            if (vSettings == null) return null;
+            double dx = vSettings.Normalized ().VoxelSize;
+            if (vRadius.Exists (r => r < 1.5 * dx || r > 100 * dx))
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Warning, "OpenVDB skips particles outside 1.5 to 100 voxels in radius.");
+            if (!DendroVolume.SampleCurves (vCurves, vRadius, vSettings, out var points, out var radii)) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Invalid curve samples or radii.");
+                return null;
             }
-
-            DendroVolume volume = new DendroVolume (vCurves, vRadius, vSettings);
-
-            if (!volume.IsValid) {
-                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Conversion failed. Make sure you supplied valid radius values or valid settings");
-                return;
-            }
-
-            DA.SetData (0, new VolumeGOO (volume));
+            return Points (points, radii, vSettings);
         }
 
         /// <summary>

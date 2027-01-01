@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -15,260 +15,120 @@ namespace DendroGH {
     public class DendroVolume : IDisposable {
 
 #region PInvokes
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+#if UNIX
+        const string Native = "libDendroAPI.dylib";
+#else
+        const string Native = "DendroAPI.dll";
+#endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static private extern IntPtr DendroCreate ();
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static private extern void DendroDelete (IntPtr grid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static private extern IntPtr DendroDuplicate (IntPtr grid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        static private extern bool DendroIsValidGrid (IntPtr grid);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         static private extern bool DendroRead (IntPtr grid, string filename);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         static private extern bool DendroWrite (IntPtr grid, string filename);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern bool DendroFromMesh(IntPtr grid, float[] vertices, int vCount, int[] faces, int fCount, double voxelSize, double bandwidth);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern bool DendroFromPoints(IntPtr grid, double[] points, int pCount, double[] radii, int rCount, double voxelSize, double bandwidth);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        static private extern bool DendroPointsCancelable(IntPtr grid, Point3d[] points, int pCount, double[] radii, int rCount, double voxelSize, double bandwidth, CancelCheck cancel);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int CancelCheck ();
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
         static private extern bool DendroTransform (IntPtr grid, double[] matrix, int mCount);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroUnion (IntPtr grid, IntPtr csgGrid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroDifference (IntPtr grid, IntPtr csgGrid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroIntersection (IntPtr grid, IntPtr csgGrid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroOffset (IntPtr grid, double amount);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static public extern void DendroOffsetMask (IntPtr grid, double amount, IntPtr mask, double min, double max, bool invert);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        static public extern void DendroOffsetMask (IntPtr grid, double amount, IntPtr mask, double min, double max, [MarshalAs(UnmanagedType.I1)] bool invert);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroSmooth (IntPtr grid, int type, int iterations, int width);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static public extern void DendroSmoothMask (IntPtr grid, int type, int iterations, int width, IntPtr mask, double min, double max, bool invert);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        static public extern void DendroSmoothMask (IntPtr grid, int type, int iterations, int width, IntPtr mask, double min, double max, [MarshalAs(UnmanagedType.I1)] bool invert);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
         static public extern void DendroBlend (IntPtr bGrid, IntPtr eGrid, double bPosition, double bEnd);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static public extern void DendroBlendMask (IntPtr bGrid, IntPtr eGrid, double bPosition, double bEnd, IntPtr mask, double min, double max, bool invert);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern IntPtr DendroClosestPoint(IntPtr grid, float[] vertices, int vCount, out int rSize);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern void DendroToMesh (IntPtr grid);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern void DendroToMeshSettings (IntPtr grid, double isovalue, double adaptivity);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern IntPtr DendroVertexBuffer (IntPtr grid, out int size);
-
-        #if UNIX
-        [DllImport("libDendroAPI.dylib", CallingConvention = CallingConvention.Cdecl)]
-        #else
-        [DllImport("DendroAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-        #endif
-        static private extern IntPtr DendroFaceBuffer (IntPtr grid, out int size);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        static public extern void DendroBlendMask (IntPtr bGrid, IntPtr eGrid, double bPosition, double bEnd, IntPtr mask, double min, double max, [MarshalAs(UnmanagedType.I1)] bool invert);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        static private extern bool DendroClosest64(IntPtr grid, [In, Out] Point3d[] vertices, int count);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool DendroFromMesh64(IntPtr grid, Point3d[] vertices, int n, int[] faces, int m, double dx, double band);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool DendroMeshSize(IntPtr grid, double iso, double adaptivity, out int n, out int m);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool DendroCopyMesh(IntPtr grid, [Out] Point3d[] vertices, int n, [Out] MeshFace[] faces, int m);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        private static extern void DendroClearMesh(IntPtr grid);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int DendroCsgStatus(IntPtr grid, IntPtr other, int op, [MarshalAs(UnmanagedType.I1)] bool prune);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void DendroSerial([MarshalAs(UnmanagedType.I1)] bool value);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        internal static extern bool DendroAllocationFailed();
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        private static extern long DendroBytes(IntPtr grid);
+        [DllImport(Native, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool DendroPreviewSize(IntPtr grid, out int n, out int m);
 #endregion PInvokes
 
 #region Members
         private IntPtr mGrid; // stores pointer to grid in c++
         private Mesh mDisplay; // mesh representation of volume used for visualization
         private bool mValid; // volume validity
+        private long pressure;
+        private Mesh preview;
+        private WeakReference<Mesh> exportCache;
+        private double exportIso, exportAdaptivity;
+        internal Mesh Preview {
+            get {
+                lock (meshLock) {
+                    if (!IsValid) return null;
+                    if (!mDisplayDirty && mDisplay != null && mDisplayIsoValue == 0) return mDisplay;
+                    return preview ?? (preview = Extract (new DendroSettings (), true));
+                }
+            }
+        }
+        private bool mDisplayDirty = true;
+        private bool mHasDisplaySettings;
+        private double mDisplayIsoValue;
+        private double mDisplayAdaptivity;
 #endregion Members
 
 #region Constructors
         /// <summary>
         /// default constructor
         /// </summary>
-        public DendroVolume () {
-            // pinvoke grid creation
-            this.Grid = DendroCreate ();
-            this.Display = new Mesh ();
-
-            // volume is empty, so it is invalid
-            this.IsValid = false;
-        }
-
-        /// <summary>
-        /// copy constructor
-        /// </summary>
-        /// <param name="vCopy">volume to copy from</param>
+        public DendroVolume () { Grid = DendroCreate (); }
         public DendroVolume (DendroVolume vCopy) {
-            if (vCopy.IsValid) {
-                this.Grid = vCopy.DuplicateGrid ();
-                this.Display = vCopy.Display.DuplicateMesh ();
-
-                this.IsValid = true;
-            }
-            else {
-                // pinvoke grid creation
-                this.Grid = DendroCreate ();
-                this.Display = new Mesh ();
-
-                // volume is empty, so it is invalid
-                this.IsValid = false;
-            }
+            Grid = vCopy?.IsValid == true ? vCopy.DuplicateGrid () : DendroCreate ();
+            IsValid = Grid != IntPtr.Zero && vCopy?.IsValid == true;
         }
-
-        /// <summary>
-        /// create volume from a vdb file
-        /// </summary>
-        /// <param name="vFile">full path and name of vdb file to read (vdb extension)</param>
-        public DendroVolume (string vFile) {
-            // create a new grid
-            this.Grid = DendroCreate ();
-            this.Display = new Mesh ();
-
-            // read vdb file
-            this.IsValid = this.Read (vFile);
+        public DendroVolume (string vFile) : this () { Read (vFile); }
+        public DendroVolume (Mesh vMesh, DendroSettings vSettings) : this () { CreateFromMesh (vMesh, vSettings); }
+        public DendroVolume (List<Point3d> vPoints, List<double> vRadius, DendroSettings vSettings) : this () {
+            CreateFromPoints (vPoints, vRadius, vSettings);
         }
-
-        /// <summary>
-        /// mesh constructor
-        /// </summary>
-        /// <param name="vMesh">mesh to build volume from</param>
-        /// <param name="vSettings">voxelization settings to be used</param>
-        public DendroVolume (Mesh vMesh, DendroSettings vSettings) {
-            // pinvoke grid creation
-            this.Grid = DendroCreate ();
-            this.Display = new Mesh ();
-
-            this.IsValid = this.CreateFromMesh (vMesh, vSettings);
+        public DendroVolume (List<Curve> vCurves, List<double> vRadius, DendroSettings vSettings) : this () {
+            CreateFromCurves (vCurves, vRadius, vSettings);
         }
-
-        /// <summary>
-        /// point constructor
-        /// </summary>
-        /// <remark>must supply a single radius value or a list of radii equal to the number of points supplied</remark>
-        /// <param name="vPoints">point set to build volume from</param>
-        /// <param name="vRadius">radius values for each point</param>
-        /// <param name="vSettings">voxelization settings to be used</param>
-        public DendroVolume (List<Point3d> vPoints, List<double> vRadius, DendroSettings vSettings) {
-            // pinvoke grid creation
-            this.Grid = DendroCreate ();
-            this.Display = new Mesh ();
-
-            this.IsValid = this.CreateFromPoints (vPoints, vRadius, vSettings);
-        }
-
-        /// <summary>
-        /// curve constructor
-        /// </summary>
-        /// <remark>must supply a single radius value or a list of radii equal to the number of curves supplied</remark>
-        /// <param name="vCurves">curves to build volume from</param>
-        /// <param name="vRadius">radius values for each curve</param>
-        /// <param name="vSettings">voxelization settings to be used</param>
-        public DendroVolume (List<Curve> vCurves, List<double> vRadius, DendroSettings vSettings) {
-            // pinvoke grid creation
-            this.Grid = DendroCreate ();
-            this.Display = new Mesh ();
-
-            this.IsValid = this.CreateFromCurves (vCurves, vRadius, vSettings);
-        }
-
-        /// <summary>
-        /// dispose of volume and release resources
-        /// </summary>
         public void Dispose () {
             Dispose (true);
         }
@@ -278,19 +138,20 @@ namespace DendroGH {
         /// </summary>
         /// <param name="bDisposing">holds value indicating if this was called from dispose or finalizer</param>
         protected virtual void Dispose (bool bDisposing) {
-                if (this.Grid != IntPtr.Zero) {
-                    // cleanup everything on the c++ side
-                    DendroDelete (this.Grid);
+            var handle = System.Threading.Interlocked.Exchange (ref mGrid, IntPtr.Zero);
+            if (handle == IntPtr.Zero) return;
+            DendroDelete (handle);
+            if (bDisposing) preview?.Dispose ();
+            preview = null;
+            exportCache = null;
 
-                    // clear grid pointer
-                    this.Grid = IntPtr.Zero;
-                    this.IsValid = false;
-                }
+            // Release the managed preview mesh as soon as the native grid is released.
+            if (bDisposing) mDisplay?.Dispose ();
+            mDisplay = null;
+            this.IsValid = false;
+            this.mDisplayDirty = false;
 
-                // finalize garbage collection
-                if (bDisposing) {
-                    GC.SuppressFinalize (this);
-                }
+            if (bDisposing) GC.SuppressFinalize (this);
             }
 
             /// <summary>
@@ -309,7 +170,9 @@ namespace DendroGH {
         /// <returns>returns pointer to c++ grid</returns>
         public IntPtr DuplicateGrid () {
             // pinvoke grid duplication
-            return DendroDuplicate (this.Grid);
+            var copy = DendroDuplicate (this.Grid);
+            GC.KeepAlive (this);
+            return copy;
         }
 #endregion Constructors
 
@@ -325,6 +188,10 @@ namespace DendroGH {
             }
             private set {
                 this.mValid = value;
+                long bytes = value ? DendroBytes (Grid) : 0;
+                if (bytes > pressure) GC.AddMemoryPressure (bytes - pressure);
+                if (bytes < pressure) GC.RemoveMemoryPressure (pressure - bytes);
+                pressure = bytes;
             }
         }
 
@@ -347,9 +214,11 @@ namespace DendroGH {
         /// <returns>mesh representation of volume</returns>
         public Mesh Display {
             get {
-                return this.mDisplay;
+                EnsureDisplay ();
+                return mDisplay ?? (mDisplay = new Mesh ());
             }
             private set {
+                if (!ReferenceEquals (mDisplay, value)) mDisplay?.Dispose ();
                 this.mDisplay = value;
             }
         }
@@ -373,7 +242,7 @@ namespace DendroGH {
                 return false;
             }
 
-            this.UpdateDisplay ();
+            MarkDisplayDirty ();
 
             return true;
         }
@@ -385,7 +254,10 @@ namespace DendroGH {
         /// <returns>boolean value for whether file write was successful</returns>
         public bool Write (string vFile) {
             // pinvoke file writing function
-            DendroWrite (this.Grid, vFile);
+            bool written = IsValid && DendroWrite (Grid, vFile);
+            GC.KeepAlive (this);
+            if (!written)
+                return false;
 
             if (!File.Exists (vFile)) {
                 return false;
@@ -401,31 +273,16 @@ namespace DendroGH {
         /// <param name="vSettings">voxelization settings to be used</param>
         /// <returns>boolean value for whether volume was built successfully</returns>
         public bool CreateFromMesh (Mesh vMesh, DendroSettings vSettings) {
-            if (!vMesh.IsValid)
+            if (vMesh == null || !vMesh.IsValid || vSettings == null)
                 return false;
 
-            // check for invalid voxelsize settings
-            if (vSettings.VoxelSize < 0.01)
-                vSettings.VoxelSize = 0.01;
-
-            // check for invalid bandwidth settings
-            if (vSettings.Bandwidth < 1)
-                vSettings.Bandwidth = 1;
-
-            // create flattened vertex and face arrays from input mesh
-            float[] vertices = vMesh.Vertices.ToFloatArray ();
+            vSettings = vSettings.Normalized ();
+            if (vMesh.Faces.Count == 0) return false;
+            Point3d[] vertices = vMesh.Vertices.ToPoint3dArray ();
             int[] faces = vMesh.Faces.ToIntArray (true);
-
-            // pinvoke build volume from mesh
-            this.IsValid = DendroFromMesh(this.Grid, vertices, vertices.Length, faces, faces.Length, vSettings.VoxelSize, vSettings.Bandwidth);
-
-            if (!this.IsValid)
-                return false;
-
-            // use input mesh for the visualization mesh (saves us from computing it in c++)
-            this.Display = vMesh.DuplicateMesh ();
-
-            return true;
+            IsValid = DendroFromMesh64 (Grid, vertices, checked(vertices.Length * 3), faces, faces.Length, vSettings.VoxelSize, vSettings.Bandwidth);
+            MarkDisplayDirty ();
+            return IsValid;
         }
 
         /// <summary>
@@ -437,51 +294,20 @@ namespace DendroGH {
         /// <param name="vSettings">voxelization settings to be used</param>
         /// <returns>boolean value for whether volume was built successfully</returns>
         public bool CreateFromPoints (List<Point3d> vPoints, List<double> vRadius, DendroSettings vSettings) {
-            // there were no points/radius supplied so exit
-            if (vPoints.Count == 0 || vRadius.Count == 0)
-                return false;
-
-            // check for invalid voxelsize settings
-            if (vSettings.VoxelSize < 0.01)
-                vSettings.VoxelSize = 0.01;
-
-            // check for invalid bandwidth settings
-            if (vSettings.Bandwidth < 1)
-                vSettings.Bandwidth = 1;
-
-            // if one or equal radius values were supplied then build volume
-            if (vPoints.Count == vRadius.Count || vRadius.Count == 1) {
-
-                // create point array from point3d list so we can pass to c++
-                double[] points = new double[vPoints.Count * 3];
-
-                int i = 0;
-                foreach (Point3d pt in vPoints) {
-                    points[i] = pt.X;
-                    points[i + 1] = pt.Y;
-                    points[i + 2] = pt.Z;
-
-                    i += 3;
-                }
-
-                // create radius array from list so we can pass to c++
-                double[] radius = vRadius.ToArray ();
-
-                // pinvoke build volume from points
-                this.IsValid = DendroFromPoints(this.Grid, points, points.Length, radius, radius.Length, vSettings.VoxelSize, vSettings.Bandwidth);
-
-                if (!this.IsValid)
-                    return false;
-
-                this.UpdateDisplay ();
-            }
-            else {
-                return false;
-            }
-
-            return true;
+            return CreateFromPoints (vPoints, vRadius, vSettings, System.Threading.CancellationToken.None);
         }
-
+        internal bool CreateFromPoints (List<Point3d> vPoints, List<double> vRadius, DendroSettings vSettings, System.Threading.CancellationToken token) {
+            if (vPoints == null || vRadius == null || vSettings == null || vPoints.Count == 0 ||
+                vRadius.Count == 0 || (vRadius.Count != 1 && vRadius.Count != vPoints.Count) ||
+                vPoints.Any (p => !p.IsValid) || vRadius.Any (r => double.IsNaN (r) || double.IsInfinity (r) || r <= 0)) return false;
+            vSettings = vSettings.Normalized ();
+            var points = vPoints.ToArray ();
+            var radii = vRadius.ToArray ();
+            IsValid = DendroPointsCancelable (Grid, points, checked (points.Length * 3), radii, radii.Length,
+                vSettings.VoxelSize, vSettings.Bandwidth, token.CanBeCanceled ? new CancelCheck (() => token.IsCancellationRequested ? 1 : 0) : null);
+            MarkDisplayDirty ();
+            return IsValid;
+        }
         /// <summary>
         /// build a volume from a supplied list of curves
         /// </summary>
@@ -491,48 +317,34 @@ namespace DendroGH {
         /// <param name="vSettings">voxelization settings to be used</param>
         /// <returns>boolean value for whether volume was built successfully</returns>
         public bool CreateFromCurves (List<Curve> vCurves, List<double> vRadius, DendroSettings vSettings) {
-            // there were no curves/radius supplied so exit
-            if (vCurves.Count == 0 || vRadius.Count == 0)
-                return false;
-
-            // check for invalid voxelsize settings
-            if (vSettings.VoxelSize < 0.01)
-                vSettings.VoxelSize = 0.01;
-
-            // check for invalid bandwidth settings
-            if (vSettings.Bandwidth < 1)
-                vSettings.Bandwidth = 1;
-
-            // find out if we were supplied a single radius value or multiple values
-            int method = GetCurveSolverMethod (vCurves.Count, vRadius.Count);
-
-            bool validInput = false;
-            List<double> rValues = new List<double> ();
-            List<Point3d> vPoints = new List<Point3d> ();
-
-            switch (method) {
-                // only a single radius was supplied
-                case 1:
-                    validInput = ResolveSingleRadius (vCurves, vRadius[0], out vPoints, out rValues);
-                    break;
-
-                    // multiple radius values were supplied
-                case 2:
-                    validInput = ResolveMultipleRadius (vCurves, vRadius, out vPoints, out rValues);
-                    break;
-                default:
-                    validInput = false;
-                    break;
-            }
-
-            // supplied values were not valid so exit
-            if (!validInput)
-                return false;
-
-            // return results from point to volume function
-            return this.CreateFromPoints (vPoints, rValues, vSettings);
+            return SampleCurves (vCurves, vRadius, vSettings, out var points, out var radii) && CreateFromPoints (points, radii, vSettings);
         }
+        internal static bool SampleCurves (List<Curve> vCurves, List<double> vRadius, DendroSettings vSettings,
+            out List<Point3d> points, out List<double> radii) {
+            points = null;
+            radii = null;
+            // there were no curves/radius supplied so exit
+            if (vCurves == null || vRadius == null || vSettings == null || vCurves.Count == 0 || vRadius.Count == 0)
+                return false;
 
+            vSettings = vSettings.Normalized ();
+            if (vCurves.Any (c => c == null || !c.IsValid) || vRadius.Any (r => Double.IsNaN (r) || Double.IsInfinity (r) || r <= 0.0))
+                return false;
+
+            bool uniform = vRadius.Count == 1;
+            if (!uniform && vRadius.Count != vCurves.Count) return false;
+            points = new List<Point3d> ();
+            radii = uniform ? vRadius : new List<double> ();
+            for (int i = 0; i < vCurves.Count; i++) {
+                double radius = vRadius[uniform ? 0 : i];
+                if (radius < 1.5 * vSettings.VoxelSize || radius > 100 * vSettings.VoxelSize) continue;
+                var sampled = CurveToPoints (vCurves[i], radius, vSettings.VoxelSize);
+                if (sampled == null) return false;
+                points.AddRange (sampled);
+                if (!uniform) radii.AddRange (Enumerable.Repeat (radius, sampled.Count));
+            }
+            return points.Count > 0;
+        }
         /// <summary>
         /// gets the world axis aligned boundingbox for the volume
         /// </summary>
@@ -560,8 +372,12 @@ namespace DendroGH {
                 return false;
 
             // convert transform to flat array
-            float[] floatMatrix = xform.ToFloatArray (false);
-            double[] matrix = Array.ConvertAll (floatMatrix, x => (double) x);
+            double[] matrix = {
+                xform.M00, xform.M01, xform.M02, xform.M03,
+                xform.M10, xform.M11, xform.M12, xform.M13,
+                xform.M20, xform.M21, xform.M22, xform.M23,
+                xform.M30, xform.M31, xform.M32, xform.M33
+            };
 
             // pinvoke transform on grid
             this.IsValid = DendroTransform (this.Grid, matrix, matrix.Length);
@@ -569,9 +385,7 @@ namespace DendroGH {
             if (!this.IsValid)
                 return false;
 
-            // transform display mesh directly instead of recomputing in c++
-            this.Display.Transform (xform);
-
+            MarkDisplayDirty ();
             return true;
         }
 
@@ -580,328 +394,88 @@ namespace DendroGH {
         /// </summary>
         /// <param name="vSubract">volume to subtract with</param>
         /// <returns>new volume with the resulting difference</returns>
-        public DendroVolume BooleanDifference (DendroVolume vSubract) {
-            if (!this.IsValid)
+        public DendroVolume BooleanDifference (DendroVolume vSubract) => Boolean (new[]{vSubract}, 1);
+        public DendroVolume BooleanDifference (List<DendroVolume> vSubtract) => Boolean (vSubtract, 1);
+        public DendroVolume BooleanIntersection (DendroVolume vIntersect) => Boolean (new[]{vIntersect}, 2);
+        public DendroVolume BooleanIntersection (List<DendroVolume> vIntersect) => Boolean (vIntersect, 2);
+        public DendroVolume BooleanUnion (DendroVolume vUnion) => Boolean (new[]{vUnion}, 0);
+        public DendroVolume BooleanUnion (List<DendroVolume> vUnion) => Boolean (vUnion, 0);
+
+        public bool IsEmptyResult { get; private set; }
+        internal DendroVolume Boolean (IList<DendroVolume> operands, int op, System.Threading.CancellationToken token = default) {
+            if (!IsValid || operands == null || operands.Count == 0 || operands.Any (v => v == null || !v.IsValid))
                 return new DendroVolume ();
-
-            if (!vSubract.IsValid)
-                return new DendroVolume (this);
-
-            DendroVolume csg = new DendroVolume (this);
-
-            // pinvoke difference function
-            DendroDifference (csg.Grid, vSubract.Grid);
-            csg.UpdateDisplay ();
-
-            return csg;
+            token.ThrowIfCancellationRequested ();
+            var result = new DendroVolume (this);
+            try {
+                int start = op == 0 && ReferenceEquals (this, operands[0]) ? 1 : 0;
+                for (int i = start; i < operands.Count; ++i) {
+                    token.ThrowIfCancellationRequested ();
+                    int status = DendroCsgStatus (result.Grid, operands[i].Grid, op, i == operands.Count - 1);
+                    if (status == -3) throw new OutOfMemoryException ();
+                    if (status != 1) {
+                        result.IsEmptyResult = status == 0;
+                        result.Dispose ();
+                        return result;
+                    }
+                }
+                result.RefreshValidity ();
+                return result;
+            } catch { result.Dispose (); throw; }
+            finally { GC.KeepAlive (operands); }
         }
 
-        /// <summary>
-        /// compute a boolean difference of a set of volumes
-        /// </summary>
-        /// <param name="vSubtract">list of volumes to subtract with</param>
-        /// <returns>new volume with the resulting difference</returns>
-        public DendroVolume BooleanDifference (List<DendroVolume> vSubtract) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            DendroVolume csg = new DendroVolume (this);
-
-            foreach (DendroVolume subtract in vSubtract) {
-                // pinvoke difference function
-                if (subtract.IsValid)
-                    DendroDifference (csg.Grid, subtract.Grid);
-            }
-
-            csg.UpdateDisplay ();
-
-            return csg;
+        private DendroVolume Filter (Action<IntPtr> apply) {
+            var result = new DendroVolume (this);
+            try {
+                apply (result.Grid);
+                result.RefreshValidity ();
+                if (!result.IsValid) result.Dispose ();
+                return result;
+            } catch { result.Dispose (); throw; }
+            finally { GC.KeepAlive (apply); }
         }
-
-        /// <summary>
-        /// compute a boolean intersection of a volume
-        /// </summary>
-        /// <param name="vIntersect">volume to intersect</param>
-        /// <returns>new volume with the resulting intersection</returns>
-        public DendroVolume BooleanIntersection (DendroVolume vIntersect) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (!vIntersect.IsValid)
-                return new DendroVolume (this);
-
-            DendroVolume csg = new DendroVolume (this);
-
-            // pinvoke intersection function
-            DendroIntersection (csg.Grid, vIntersect.Grid);
-            csg.UpdateDisplay ();
-
-            return csg;
+        public DendroVolume Offset (double amount) => OffsetCore (amount, null);
+        public DendroVolume Offset (double amount, DendroMask vMask) => vMask == null ? new DendroVolume () : OffsetCore (amount, vMask);
+        private DendroVolume OffsetCore (double amount, DendroMask mask) {
+            if (!IsValid || double.IsNaN (amount) || float.IsInfinity ((float)amount) || mask?.IsValid == false) return new DendroVolume ();
+            return Filter (g => {
+                if (mask == null) DendroOffset (g, amount);
+                else DendroOffsetMask (g, amount, mask.Volume.Grid, mask.Min, mask.Max, mask.Invert);
+            });
         }
-
-        /// <summary>
-        /// compute a boolean intersection of a set of volumes
-        /// </summary>
-        /// <param name="vIntersect">list of volumes to intersect</param>
-        /// <returns>new volume with the resulting intersection</returns>
-        public DendroVolume BooleanIntersection (List<DendroVolume> vIntersect) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            DendroVolume csg = new DendroVolume (this);
-
-            foreach (DendroVolume intersect in vIntersect) {
-                // pinvoke intersection function
-                if (intersect.IsValid)
-                    DendroIntersection (csg.Grid, intersect.Grid);
-            }
-
-            csg.UpdateDisplay ();
-
-            return csg;
+        public DendroVolume Smooth (int sType, int sIterations, int sWidth = 1) => SmoothCore (sType, sIterations, sWidth, null);
+        public DendroVolume Smooth (int sType, int sIterations, DendroMask vMask, int sWidth = 1) =>
+            vMask == null ? new DendroVolume () : SmoothCore (sType, sIterations, sWidth, vMask);
+        private DendroVolume SmoothCore (int type, int iterations, int width, DendroMask mask) {
+            if (!IsValid || mask?.IsValid == false || width >= int.MaxValue / 2) return new DendroVolume ();
+            if (type < 0 || type > 3) type = 1;
+            iterations = Math.Max (1, iterations);
+            width = Math.Max (1, width);
+            return Filter (g => {
+                if (mask == null) DendroSmooth (g, type, iterations, width);
+                else DendroSmoothMask (g, type, iterations, width, mask.Volume.Grid, mask.Min, mask.Max, mask.Invert);
+            });
         }
-
-        /// <summary>
-        /// compute a boolean union of a volume
-        /// </summary>
-        /// <param name="vUnion">volume to union</param>
-        /// <returns>new volume with the resulting union</returns>
-        public DendroVolume BooleanUnion (DendroVolume vUnion) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (!vUnion.IsValid)
-                return new DendroVolume (this);
-
-            DendroVolume csg = new DendroVolume (this);
-
-            // pinvoke union function
-            DendroUnion (csg.Grid, vUnion.Grid);
-            csg.UpdateDisplay ();
-
-            return csg;
+        public DendroVolume Blend (DendroVolume bVolume, double bPosition, double bEnd) => BlendCore (bVolume, bPosition, bEnd, null);
+        public DendroVolume Blend (DendroVolume bVolume, double bPosition, double bEnd, DendroMask vMask) =>
+            vMask == null ? new DendroVolume () : BlendCore (bVolume, bPosition, bEnd, vMask);
+        private DendroVolume BlendCore (DendroVolume target, double position, double end, DendroMask mask) {
+            if (!IsValid || target?.IsValid != true || mask?.IsValid == false || double.IsNaN (position) || double.IsInfinity (position) ||
+                double.IsNaN (end) || float.IsInfinity ((float)end)) return new DendroVolume ();
+            position = 1 - Math.Min (1, Math.Max (0, position));
+            end = Math.Max (1, end);
+            return Filter (g => {
+                if (mask == null) DendroBlend (g, target.Grid, position, end);
+                else DendroBlendMask (g, target.Grid, position, end, mask.Volume.Grid, mask.Min, mask.Max, mask.Invert);
+            });
         }
-
-        /// <summary>
-        /// compute a boolean union of a set of volumes
-        /// </summary>
-        /// <param name="vUnion">list of volumes to union</param>
-        /// <returns>new volume with the resulting union</returns>
-        public DendroVolume BooleanUnion (List<DendroVolume> vUnion) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            DendroVolume csg = new DendroVolume (this);
-
-            foreach (DendroVolume union in vUnion) {
-                // pinvoke union function
-                if (union.IsValid)
-                    DendroUnion (csg.Grid, union.Grid);
-            }
-
-            csg.UpdateDisplay ();
-
-            return csg;
-        }
-
-        /// <summary>
-        /// apply an offset to the volume
-        /// </summary>
-        /// <param name="amount">amount to offset volume</param>
-        /// <returns>offset volume</returns>
-        public DendroVolume Offset (double amount) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            DendroVolume offset = new DendroVolume (this);
-
-            // pinvoke offset function
-            DendroOffset (offset.Grid, amount);
-
-            offset.UpdateDisplay ();
-
-            return offset;
-        }
-
-        /// <summary>
-        /// apply an offset to the volume with a mask
-        /// </summary>
-        /// <param name="amount">amount to offset volume</param>
-        /// <param name="vMask">mask for offset operation</param>
-        /// <returns>offset volume</returns>
-        public DendroVolume Offset (double amount, DendroMask vMask) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            DendroVolume offset = new DendroVolume (this);
-
-            // pinvoke offset function with mask
-            DendroOffsetMask (offset.Grid, amount, vMask.Volume.Grid, vMask.Min, vMask.Max, vMask.Invert);
-
-            offset.UpdateDisplay ();
-
-            return offset;
-        }
-
-        /// <summary>
-        /// apply smoothing to a volume
-        /// </summary>
-        /// <param name="sWidth">(optional) width of the mean-value filter is 2*width+1 voxels</param>
-        /// <param name="sType">0 - gaussian, 1 - laplacian, 2 - mean, 3 - median</param>
-        /// <param name="sIterations">number of smoothing operations to perform</param>
-        /// <returns>smoothed volume</returns>
-        public DendroVolume Smooth (int sType, int sIterations, int sWidth = 1)
-        {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (sType < 0 || sType > 3)
-                sType = 1;
-
-            if (sWidth < 1)
-                sWidth = 1;
-
-            if (sIterations < 1)
-                sIterations = 1;
-
-            DendroVolume smooth = new DendroVolume(this);
-
-            // pinvoke smoothing function
-            DendroSmooth (smooth.Grid, sType, sIterations, sWidth);
-
-            smooth.UpdateDisplay ();
-
-            return smooth;
-        }
-
-        /// <summary>
-        /// apply smoothing to a volume
-        /// </summary>
-        /// <param name="sWidth">(optional) width of the mean-value filter is 2*width+1 voxels</param>
-        /// <param name="sType">0 - gaussian, 1 - laplacian, 2 - mean, 3 - median</param>
-        /// <param name="sIterations">number of smoothing operations to perform</param>
-        /// <param name="vMask">mask for smoothing operation</param>
-        /// <returns>smoothed volume</returns>
-        public DendroVolume Smooth (int sType, int sIterations, DendroMask vMask, int sWidth = 1) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (sType < 0 || sType > 3)
-                sType = 1;
-
-            if (sWidth < 1)
-                sWidth = 1;
-
-            if (sIterations < 1)
-                sIterations = 1;
-
-            DendroVolume smooth = new DendroVolume (this);
-
-            // pinvoke smoothing function with mask
-            DendroSmoothMask (smooth.Grid, sType, sIterations, sWidth, vMask.Volume.Grid, vMask.Min, vMask.Max, vMask.Invert);
-
-            smooth.UpdateDisplay ();
-
-            return smooth;
-        }
-
-        /// <summary>
-        /// blend two volumes
-        /// </summary>
-        /// <param name="bVolume">volume to blend with</param>
-        /// <param name="bPosition">position parameter to sample blending at (normalized 0-1)</param>
-        /// <returns>blended volume</returns>
-        public DendroVolume Blend (DendroVolume bVolume, double bPosition, double bEnd) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (bPosition < 0) bPosition = 0;
-            if (bPosition > 1) bPosition = 1;
-
-            if (bEnd < 1) bEnd = 1;
-
-            bPosition = 1 - bPosition;
-
-            DendroVolume blend = new DendroVolume(this);
-
-            // pinvoke smoothing function
-            DendroBlend(blend.Grid, bVolume.Grid, bPosition, bEnd);
-
-            blend.UpdateDisplay ();
-
-            return blend;
-        }
-
-        /// <summary>
-        /// blend two volumes using a mask
-        /// </summary>
-        /// <param name="bVolume">volume to blend with</param>
-        /// <param name="bPosition">position parameter to sample blending at (normalized 0-1)</param>
-        /// <param name="vMask">mask for blending operation</param>
-        /// <returns>blended volume</returns>
-        public DendroVolume Blend (DendroVolume bVolume, double bPosition, double bEnd, DendroMask vMask) {
-            if (!this.IsValid)
-                return new DendroVolume ();
-
-            if (bPosition < 0) bPosition = 0;
-            if (bPosition > 1) bPosition = 1;
-
-            if (bEnd < 1) bEnd = 1;
-
-            bPosition = 1 - bPosition;
-
-            DendroVolume blend = new DendroVolume (this);
-
-            // pinvoke smoothing function with mask
-            DendroBlendMask (blend.Grid, bVolume.Grid, bPosition, bEnd, vMask.Volume.Grid, vMask.Min, vMask.Max, vMask.Invert);
-
-            blend.UpdateDisplay ();
-
-            return blend;
-        }
-
-        public List<Point3d> ClosestPoint(List<Point3d> vPoints)
-        {
-            // create point array from point3d list so we can pass to c++
-            float[] points = new float[vPoints.Count * 3];
-
-            int i = 0;
-            foreach (Point3d pt in vPoints)
-            {
-                points[i] = (float)pt.X;
-                points[i + 1] = (float)pt.Y;
-                points[i + 2] = (float)pt.Z;
-
-                i += 3;
-            }
-
-            float[] cpArray = null; // array which holds reconstructed c++ array
-            IntPtr cppPointer = IntPtr.Zero; // pointer to array on c++
-
-            // pinvoke closest point function
-            cppPointer = DendroClosestPoint(this.Grid, points, points.Length, out int size);
-
-
-            if (cppPointer != IntPtr.Zero)
-            {
-                cpArray = new float[size];
-                Marshal.Copy(cppPointer, cpArray, 0, size);
-            }
-
-            Marshal.FreeHGlobal(cppPointer);
-
-            // convert array to Point3d list
-            List<Point3d> cPoints = new List<Point3d>();
-            int j = 0;
-            while (j < size)
-            {
-                var cp = new Point3d(cpArray[j], cpArray[j + 1], cpArray[j + 2]);
-                cPoints.Add(cp);
-
-                j += 3;
-            }
-
-            return cPoints;
+        public List<Point3d> ClosestPoint (List<Point3d> vPoints) {
+            if (!IsValid || vPoints == null || vPoints.Count == 0) return new List<Point3d> ();
+            Point3d[] points = vPoints.ToArray ();
+            bool ok = DendroClosest64 (Grid, points, points.Length);
+            GC.KeepAlive (this);
+            return ok ? new List<Point3d> (points) : new List<Point3d> ();
         }
         #endregion Methods
 
@@ -909,267 +483,174 @@ namespace DendroGH {
         /// <summary>
         /// update the mesh representation of the volume
         /// </summary>
-        public void UpdateDisplay () {
-            // pinvoke mesh update
-            DendroToMesh (this.Grid);
-
-            // get update vertex and face arrays
-            float[] vertices = this.GetMeshVertices ();
-            int[] faces = this.GetMeshFaces ();
-
-            this.Display = this.ConstructMesh (vertices, faces);
-
-            if (!this.Display.IsValid)
-            {
-                this.Display.Vertices.CombineIdentical(true, true);
-                this.Display.Faces.CullDegenerateFaces();
-                this.Display.Vertices.CullUnused();
-                this.Display.RebuildNormals();
-            } else {
-                // flip and rebuild
-                this.Display.Normals.ComputeNormals();
-            }
-
-
-
+        private void MarkDisplayDirty () {
+            exportCache = null;
+            preview?.Dispose ();
+            preview = null;
+            Display = null;
+            this.mDisplayDirty = true;
+            this.mHasDisplaySettings = false;
         }
 
-        /// <summary>
-        /// update the mesh representation of the volume using voxel settings
-        /// </summary>
-        /// <param name="vSettings">settings for meshing volume</param>
-        public void UpdateDisplay (DendroSettings vSettings) {
-            // pinvoke mesh update
-            DendroToMeshSettings (this.Grid, vSettings.IsoValue, vSettings.Adaptivity);
-
-            // get update vertex and face arrays
-            float[] vertices = this.GetMeshVertices ();
-            int[] faces = this.GetMeshFaces ();
-
-            this.Display = this.ConstructMesh (vertices, faces);
-
-            if (!this.Display.IsValid)
-            {
-                this.Display.Vertices.CombineIdentical(true, true);
-                this.Display.Faces.CullDegenerateFaces();
-                this.Display.Vertices.CullUnused();
-                this.Display.RebuildNormals();
-            }
-
-            // flip and rebuild
-            this.Display.UnifyNormals();
-            this.Display.Normals.ComputeNormals();
-            this.Display.Flip(true, true, true);
+        private void RefreshValidity () {
+            this.IsValid = this.Grid != IntPtr.Zero && DendroIsValidGrid (this.Grid);
         }
 
-        /// <summary>
-        /// gets vertex buffer array over from c++
-        /// </summary>
-        /// <returns>vertex array</returns>
-        private float[] GetMeshVertices () {
-            float[] result = null;
+        private void EnsureDisplay () {
+            if (this.IsValid && this.mDisplayDirty)
+                this.UpdateDisplay ();
+        }
+        public void UpdateDisplay () => UpdateDisplay (new DendroSettings { IsoValue = 0, Adaptivity = 0 });
 
-            IntPtr vertices = IntPtr.Zero;
+        public void UpdateDisplay (DendroSettings settings) {
+            if (!IsValid || settings == null) return;
+            settings = settings.Normalized ();
+            if (Matches (settings)) return;
+            Display = Extract (settings);
+            mDisplayDirty = false;
+            mHasDisplaySettings = true;
+            mDisplayIsoValue = settings.IsoValue;
+            mDisplayAdaptivity = settings.Adaptivity;
+        }
 
-            // pinvoke vertex buffer
-            vertices = DendroVertexBuffer (this.Grid, out int size);
-            if (vertices != IntPtr.Zero) {
-                result = new float[size];
-                Marshal.Copy (vertices, result, 0, size);
+        private bool Matches (DendroSettings s) => !mDisplayDirty && mHasDisplaySettings &&
+            mDisplayIsoValue == s.IsoValue && mDisplayAdaptivity == s.Adaptivity;
+
+        public Mesh CreateMesh (DendroSettings settings) {
+            if (!IsValid || settings == null) return new Mesh ();
+            settings = settings.Normalized ();
+            lock (meshLock) {
+                if (Matches (settings)) return mDisplay.DuplicateMesh ();
+                if (exportCache != null && exportIso == settings.IsoValue && exportAdaptivity == settings.Adaptivity &&
+                    exportCache.TryGetTarget (out Mesh cached)) return (Mesh)cached.DuplicateShallow ();
+                var output = Extract (settings);
+                if (output.Faces.Count > 0) {
+                    exportIso = settings.IsoValue;
+                    exportAdaptivity = settings.Adaptivity;
+                    exportCache = new WeakReference<Mesh> (output);
+                    return (Mesh)output.DuplicateShallow ();
+                }
+                return output;
             }
+        }
 
-            Marshal.FreeHGlobal (vertices);
+        private readonly object meshLock = new object ();
+        internal Mesh CreateRepairedMesh (DendroSettings s, out int removed) {
+            var mesh = Extract (s.Normalized (), repair: true);
+            removed = 0;
+            try {
+                if (mesh.Faces.Count != 0) RepairMesh (mesh, out removed, out _);
+                return mesh;
+            } catch { mesh.Dispose (); throw; }
+        }
+        private Mesh Extract (DendroSettings s, bool lowDetail = false, bool repair = false) {
+            var mesh = new Mesh ();
+            try {
+                Point3d[] vertices;
+                MeshFace[] faces;
+                lock (meshLock) {
+                    try {
+                        int n, m;
+                        bool found = lowDetail ? DendroPreviewSize (Grid, out n, out m) : DendroMeshSize (Grid, s.IsoValue, s.Adaptivity, out n, out m);
+                        if (!found) return mesh;
+                        vertices = new Point3d[n];
+                        faces = new MeshFace[m];
+                        if (!DendroCopyMesh (Grid, vertices, n, faces, m)) return mesh;
+                    } finally { DendroClearMesh (Grid); GC.KeepAlive (this); }
+                }
+                mesh.Vertices.UseDoublePrecisionVertices = true;
+                mesh.Vertices.AddVertices (vertices);
+                mesh.Faces.AddFaces (faces);
+                if (repair) return mesh;
+                mesh.Faces.CullDegenerateFaces ();
+                mesh.Vertices.CullUnused ();
+                Orient (mesh);
+                return mesh;
+            } catch { mesh.Dispose (); throw; }
+        }
 
+        private static void Orient (Mesh mesh) {
+            if (mesh.IsClosed && mesh.SolidOrientation () < 0) mesh.Flip (true, true, true);
+            mesh.Normals.ComputeNormals ();
+        }
+
+        public int RepairDisplayMesh () {
+            RepairMesh (Display, out int removed, out _);
+            mHasDisplaySettings = false;
+            return removed;
+        }
+        public Mesh GetDisplayMesh (bool repair) => GetDisplayMesh (repair, out _, out _);
+        public Mesh GetDisplayMesh (bool repair, out int removedFaces, out int disconnectedPieces) {
+            Mesh result = Display.DuplicateMesh ();
+            removedFaces = disconnectedPieces = 0;
+            try { if (repair) RepairMesh (result, out removedFaces, out disconnectedPieces); }
+            catch { result.Dispose (); throw; }
             return result;
         }
 
-        /// <summary>
-        /// gets face buffer array over from c++
-        /// </summary>
-        /// <returns>face array</returns>
-        private int[] GetMeshFaces () {
-            int[] result = null;
-
-            IntPtr faces = IntPtr.Zero;
-
-            // pinvoke face buffer
-            faces = DendroFaceBuffer (this.Grid, out int size);
-            if (faces != IntPtr.Zero) {
-                result = new int[size];
-                Marshal.Copy (faces, result, 0, size);
-            }
-
-            Marshal.FreeHGlobal (faces);
-
-            return result;
-        }
-
-        /// <summary>
-        /// build mesh from vertex and face array
-        /// </summary>
-        /// <param name="vertices">vertex array for mesh construction</param>
-        /// <param name="faces">face array for mesh construction</param>
-        /// <returns>constructed mesh</returns>
-        private Mesh ConstructMesh (float[] vertices, int[] faces) {
-            Mesh constructed = new Mesh ();
-
-            // add vertices to mesh
-            int i = 0;
-            while (i < vertices.Length) {
-                float x = vertices[i];
-                float y = vertices[i + 1];
-                float z = vertices[i + 2];
-
-                constructed.Vertices.Add (x, y, z);
-
-                i += 3;
-            }
-
-            // add faces to mesh
-            i = 0;
-            while (i < faces.Length) {
-                int w = faces[i];
-                int x = faces[i + 1];
-                int y = faces[i + 2];
-                int z = faces[i + 3];
-
-                if (w == -1) {
-                    constructed.Faces.AddFace (x, y, z);
+        private static void RepairMesh (Mesh mesh, out int removed, out int count) {
+            int before = mesh.Faces.Count;
+            mesh.Vertices.CombineIdentical (true, true);
+            mesh.Faces.CullDegenerateFaces ();
+            mesh.Vertices.CullUnused ();
+            Mesh[] pieces = mesh.SplitDisjointPieces () ?? Array.Empty<Mesh> ();
+            count = pieces.Length;
+            try {
+                if (count > 1) {
+                    var areas = pieces.Select (p => {
+                        using (var props = AreaMassProperties.Compute (p)) return props?.Area ?? double.NaN;
+                    }).ToArray ();
+                    double largest = areas.Max ();
+                    double span = pieces.Max (p => p.GetBoundingBox (true).Diagonal.Length);
+                    using (var keep = new Mesh ()) {
+                        keep.Vertices.UseDoublePrecisionVertices = true;
+                        for (int i = 0; i < count; ++i) {
+                            var piece = pieces[i];
+                            double size = piece.GetBoundingBox (true).Diagonal.Length;
+                            bool tiny = areas[i] < largest * .001 && size < span * .03 && piece.Faces.Count < Math.Max (4, before * .001);
+                            if (tiny && piece.IsClosed && piece.SolidOrientation () <= 0) tiny = false;
+                            if (!tiny) keep.Append (piece);
+                        }
+                        if (keep.Faces.Count > 0 && keep.Faces.Count < mesh.Faces.Count) {
+                            mesh.Faces.Clear ();
+                            mesh.Vertices.Clear ();
+                            mesh.Append (keep);
+                        }
+                    }
                 }
-                else {
-                    constructed.Faces.AddFace (w, x, y, z);
-                }
-                i += 4;
-            }
-
-            return constructed;
+            } finally { foreach (var piece in pieces) piece.Dispose (); }
+            mesh.UnifyNormals ();
+            Orient (mesh);
+            removed = before - mesh.Faces.Count;
         }
-
 #endregion Display
 
 #region Helpers
-        /// <summary>
-        /// create a point set, with a corresponding radius value list, for every curve. each curve provided
-        /// is divided into points, using its supplied radius value and then added to the whole point set.
-        /// </summary>
-        /// <remark>called from CreateFromCurve when multiple radius values are supplied</remark>
-        /// <param name="vCurves">curves to divide into points</param>
-        /// <param name="cRadius">desired radius value for the points of each curve</param>
-        /// <param name="vPoints">list to store all points for every curve</param>
-        /// <param name="vRadius">list to store all radius values for every point in vPoints</param>
-        /// <returns>boolean with whether operation was successful</returns>
-        private bool ResolveMultipleRadius (List<Curve> vCurves, List<double> cRadius, out List<Point3d> vPoints, out List<double> vRadius) {
-            vRadius = new List<double> ();
-            vPoints = new List<Point3d> ();
-
-            int rIndex = 0;
-
-            foreach (Curve crv in vCurves) {
-                var radius = cRadius[rIndex];
-
-                if (radius > 0) {
-
-                    List<Point3d> vp = this.CurveToPoints (crv, radius);
-                    List<double> rv = Enumerable.Repeat (radius, vp.Count).ToList ();
-                    vPoints.AddRange (vp);
-                    vRadius.AddRange (rv);
+        private static List<Point3d> CurveToPoints (Curve crv, double radius, double voxelSize) {
+            double length = crv.GetLength ();
+            double step = Math.Min (radius * .5, Math.Sqrt (radius * voxelSize));
+            var points = new List<Point3d> { crv.PointAtStart };
+            if (length > step) {
+                var parameters = crv.DivideByLength (step, false);
+                if (parameters == null) return null;
+                double last = crv.Domain.Min;
+                foreach (double t in parameters) {
+                    AddSegment (crv, last, t, voxelSize * .125, points, 0);
+                    last = t;
                 }
-                else {
-                    return false;
-                }
-
-                rIndex++;
-            }
-
-            return true;
+                AddSegment (crv, last, crv.Domain.Max, voxelSize * .125, points, 0);
+            } else AddSegment (crv, crv.Domain.Min, crv.Domain.Max, voxelSize * .125, points, 0);
+            return points;
         }
-
-        /// <summary>
-        /// create a point set, with a corresponding radius value list, for every curve. each curve provided
-        /// is divided into points, using its supplied radius value and then added to the whole point set.
-        /// </summary>
-        /// <remark>called from CreateFromCurve when a single radius value is supplied</remark>
-        /// <param name="vCurves">curves to divide into points</param>
-        /// <param name="cRadius">desired radius value for the points of each curve</param>
-        /// <param name="vPoints">list to store all points for every curve</param>
-        /// <param name="vRadius">list to store all radius values for every point in vPoints</param>
-        /// <returns>boolean with whether operation was successful</returns>
-        private bool ResolveSingleRadius (List<Curve> vCurves, double cRadius, out List<Point3d> vPoints, out List<double> vRadius) {
-            vRadius = new List<double> ();
-            vPoints = new List<Point3d> ();
-
-            if (cRadius > 0) {
-                // divide every curve provided into points
-                foreach (Curve crv in vCurves) {
-                    List<Point3d> vp = this.CurveToPoints (crv, cRadius);
-                    vPoints.AddRange (vp);
-                }
-
-                // make a radius list which is the same size of point set
-                vRadius = Enumerable.Repeat (cRadius, vPoints.Count).ToList ();
-
-            }
-            else {
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// solves whether single or multiple radius values were provided to CreateFromCurve()
-        /// </summary>
-        /// <remark>this is used to tell CreateFromCurve how to proceed in dividing curves into points</remark>
-        /// <param name="cCount">curve count</param>
-        /// <param name="rCount">radius count</param>
-        /// <returns>method needed for breaking curves into point (1 - single radius provided, 2 - multiple radius provided)</returns>
-        private int GetCurveSolverMethod (int cCount, int rCount) {
-            // no radius provided
-            if (rCount == 0) {
-                return 0;
-            }
-
-            // single radius provided
-            if (rCount == 1) {
-                return 1;
-            }
-
-            // multiple radius provided (equal in amount to curves provided)
-            if (rCount == cCount) {
-                return 2;
-            }
-
-            return 0;
-        }
-
-        /// <summary>
-        /// divide a curve into point based on a desired radius value
-        /// </summary>
-        /// <param name="crv">curve to divide</param>
-        /// <param name="radius">desired point radius value</param>
-        /// <returns>list of divided points from curve</returns>
-        private List<Point3d> CurveToPoints (Curve crv, double radius) {
-
-            List<Point3d> cPoints = new List<Point3d>();
-
-            // Curve longer than a 1/4 of radius
-            if (crv.GetLength() > radius * 0.25)
-            {
-                var cParams = crv.DivideByLength(radius * 0.25, true);
-                foreach (double param in cParams)
-                {
-                    Point3d pt = crv.PointAt(param);
-                    cPoints.Add(pt);
-                }
-            }
-            // If curve too short add endpoints to point list
-            else
-            {
-                cPoints.Add(crv.PointAtNormalizedLength(0));
-                cPoints.Add(crv.PointAtNormalizedLength(1));
-            }
-
-            return cPoints;
+        private static void AddSegment (Curve crv, double a, double b, double tolerance, List<Point3d> points, int depth) {
+            if (b <= a) return;
+            Point3d end = crv.PointAt (b);
+            double mid = (a + b) * .5;
+            var chord = new Line (points[points.Count - 1], end);
+            if (depth < 12 && (!chord.IsValid || chord.DistanceTo (crv.PointAt (mid), true) > tolerance)) {
+                AddSegment (crv, a, mid, tolerance, points, depth + 1);
+                AddSegment (crv, mid, b, tolerance, points, depth + 1);
+            } else points.Add (end);
         }
 #endregion Helpers
 

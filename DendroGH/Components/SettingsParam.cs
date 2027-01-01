@@ -8,7 +8,7 @@ namespace DendroGH {
         /// <summary>
         /// Initializes a new instance of the SettingsParam class.
         /// </summary>
-        public SettingsParam () : base (new GH_InstanceDescription ("Volume Settings", "vSettings", "Contains a collection of volume settings", "Dendro", "_Types")) { }
+        public SettingsParam () : base (new GH_InstanceDescription ("Volume Settings", "vSettings", "Contains a collection of volume settings", DendroGHInfo.Label, "_Types")) { }
 
         /// <summary>
         /// Provides an Icon for the component.

@@ -9,11 +9,12 @@ namespace DendroGH
 {
     public class DendroGHInfo : GH_AssemblyInfo
     {
+        internal const string Label = "Dendro";
         public override string Name
         {
             get
             {
-                return "DendroGH";
+                return Label;
             }
         }
         public override Bitmap Icon
@@ -29,7 +30,7 @@ namespace DendroGH
             get
             {
                 //Return a short string describing the purpose of this GHA library.
-                return "";
+                return "Dendro community optimization build with OpenVDB 13.2.0";
             }
         }
         public override Guid Id
@@ -52,7 +53,7 @@ namespace DendroGH
             get
             {
                 //Return a string representing your preferred contact details.
-                return "dev@ecrlabs.com";
+                return "https://github.com/ryein/dendro";
             }
         }
         public override string Version

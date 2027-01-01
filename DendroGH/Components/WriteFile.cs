@@ -10,7 +10,7 @@ namespace DendroGH {
         /// </summary>
         public WriteFile () : base ("Write Volume", "vWrite",
             "Write a Volume to a file",
-            "Dendro", "IO") { }
+            DendroGHInfo.Label, "IO") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -31,7 +31,7 @@ namespace DendroGH {
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
         protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume volume = new DendroVolume ();
+            DendroVolume volume = null;
             string filepath = "";
             bool isWrite = false;
 
@@ -41,7 +41,7 @@ namespace DendroGH {
 
             if (isWrite)
             {
-                bool success = volume.Write(filepath);
+                bool success = volume?.Write(filepath) == true;
 
                 if (!success)
                 {

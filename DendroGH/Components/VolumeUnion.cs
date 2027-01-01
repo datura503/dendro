@@ -1,16 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Grasshopper.Kernel;
 using Rhino.Geometry;
 
 namespace DendroGH {
-    public class VolumeUnion : GH_Component {
+    public class VolumeUnion : VolumeTaskComponent {
         /// <summary>
         /// Initializes a new instance of the ovdbUnion class.
         /// </summary>
         public VolumeUnion () : base ("Volume Union", "vUnion",
             "Perform a union operation on a set of volumes",
-            "Dendro", "Intersect") { }
+            DendroGHInfo.Label, "Intersect") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -30,31 +31,17 @@ namespace DendroGH {
         /// This is the method that actually does the work.
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
-        protected override void SolveInstance (IGH_DataAccess DA) {
+        protected override System.Func<System.Threading.CancellationToken, DendroVolume> Prepare (IGH_DataAccess DA) {
             List<DendroVolume> vUnion = new List<DendroVolume> ();
 
-            if (!DA.GetDataList (0, vUnion)) return;
+            if (!DA.GetDataList (0, vUnion)) return null;
 
-            if (vUnion.Count < 1) {
+            if (vUnion.Count < 1 || vUnion.Any (v => v == null || !v.IsValid)) {
                 AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Need to supply a value");
-                return;
+                return null;
             }
 
-            DendroVolume csg = new DendroVolume();
-
-            if (vUnion.Count == 1) {
-                csg = new DendroVolume (vUnion[0]);
-            }
-            else {
-                csg = vUnion[0].BooleanUnion (vUnion);
-            }
-
-            if (!csg.IsValid) {
-                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "CSG failed. Make sure all supplied volumes are valid");
-                return;
-            }
-
-            DA.SetData (0, new VolumeGOO (csg));
+            return token => vUnion[0].Boolean (vUnion, 0, token);
         }
 
         /// <summary>

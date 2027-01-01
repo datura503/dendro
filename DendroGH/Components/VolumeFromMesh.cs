@@ -10,7 +10,7 @@ namespace DendroGH {
         /// </summary>
         public VolumeFromMesh () : base ("Mesh to Volume", "vMesh",
             "Create a volume that approximates mesh geometry",
-            "Dendro", "Convert") { }
+            DendroGHInfo.Label, "Convert") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -32,20 +32,33 @@ namespace DendroGH {
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
         protected override void SolveInstance (IGH_DataAccess DA) {
-            Mesh vMesh = new Mesh ();
-            DendroSettings vSettings = new DendroSettings ();
+            Mesh vMesh = null;
+            DendroSettings vSettings = null;
 
             if (!DA.GetData (0, ref vMesh)) return;
             if (!DA.GetData (1, ref vSettings)) return;
 
+            if (vMesh == null || !vMesh.IsValid) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Input mesh is invalid");
+                return;
+            }
+            if (!vMesh.IsClosed)
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Warning, "Input mesh is open; the resulting signed volume may contain ambiguous shells.");
+
+            bool checkedMesh = vMesh.GetSelfIntersections (1e-7, out var cuts, true, out var overlaps,
+                false, out var overlapMesh, null, System.Threading.CancellationToken.None, null);
+            overlapMesh?.Dispose ();
+            if (!checkedMesh || cuts?.Length > 0 || overlaps?.Length > 0)
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Warning, checkedMesh ? "Mesh self-intersections detected." : "Mesh intersection check failed.");
             DendroVolume volume = new DendroVolume (vMesh, vSettings);
 
             if (!volume.IsValid) {
+                volume.Dispose ();
                 AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Conversion failed. Make sure you supplied a valid mesh and correct settings");
                 return;
             }
 
-            DA.SetData(0, new VolumeGOO(volume));
+            if (!DA.SetData (0, new VolumeGOO (volume, true))) volume.Dispose ();
         }
 
         /// <summary>

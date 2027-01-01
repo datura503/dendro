@@ -14,7 +14,7 @@ namespace DendroGH.Components
         public ClosestPoint()
           : base("Volume Closest Point", "vCP",
               "Find the closest point to a volume from a supplied list of points",
-            "Dendro", "Analysis")
+            DendroGHInfo.Label, "Analysis")
 
         {
         }
@@ -43,12 +43,13 @@ namespace DendroGH.Components
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
         protected override void SolveInstance(IGH_DataAccess DA)
         {
-            DendroVolume volume = new DendroVolume();
+            DendroVolume volume = null;
             List<Point3d> vPoints = new List<Point3d>();
 
             if (!DA.GetData(0, ref volume)) return;
             if (!DA.GetDataList(1, vPoints)) return;
 
+            if (volume?.IsValid != true) { AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Invalid volume"); return; }
             List<Point3d> cp = volume.ClosestPoint(vPoints);
 
             DA.SetDataList(0, cp);

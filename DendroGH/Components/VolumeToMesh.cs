@@ -10,7 +10,7 @@ namespace DendroGH {
         /// </summary>
         public VolumeToMesh () : base ("Volume to Mesh", "mVolume",
             "Create a mesh that approximates volume geometry",
-            "Dendro", "Convert") { }
+            DendroGHInfo.Label, "Convert") { }
 
         /// <summary>
         /// Registers all the input parameters for this component.
@@ -18,6 +18,7 @@ namespace DendroGH {
         protected override void RegisterInputParams (GH_Component.GH_InputParamManager pManager) {
             pManager.AddGenericParameter ("Volume", "V", "Volume geometry", GH_ParamAccess.item);
             pManager.AddGenericParameter ("Volume Settings", "S", "Global Volume Settings to be used", GH_ParamAccess.item);
+            pManager.AddBooleanParameter ("Repair / Clean", "R", "Repair normals and remove degenerate faces and tiny disconnected shells", GH_ParamAccess.item, false);
         }
 
         /// <summary>
@@ -32,22 +33,29 @@ namespace DendroGH {
         /// </summary>
         /// <param name="DA">The DA object is used to retrieve from inputs and store in outputs.</param>
         protected override void SolveInstance (IGH_DataAccess DA) {
-            DendroVolume mVolume = new DendroVolume ();
-            DendroSettings vSettings = new DendroSettings ();
+            DendroVolume mVolume = null;
+            DendroSettings vSettings = null;
+            bool repair = false;
 
             if (!DA.GetData (0, ref mVolume)) return;
             if (!DA.GetData (1, ref vSettings)) return;
+            DA.GetData (2, ref repair);
 
-            if (!mVolume.IsValid) {
-                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Volume is not valid");
+            if (mVolume == null || vSettings == null || !mVolume.IsValid) {
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Error, "Volume or Volume Settings is not valid");
                 return;
             }
 
-            mVolume.UpdateDisplay (vSettings);
-
-            DA.SetData (0, mVolume.Display);
+            int removed = 0;
+            Mesh output = repair ? mVolume.CreateRepairedMesh (vSettings, out removed) : mVolume.CreateMesh (vSettings);
+            if (output.Faces.Count == 0) {
+                output.Dispose ();
+                AddRuntimeMessage (GH_RuntimeMessageLevel.Warning, "No surface at this isovalue. Check the bandwidth and model units.");
+                return;
+            }
+            if (removed > 0) AddRuntimeMessage (GH_RuntimeMessageLevel.Remark, $"Removed {removed} faces.");
+            if (!DA.SetData (0, output)) output.Dispose ();
         }
-
         /// <summary>
         /// Provides an Icon for the component.
         /// </summary>

@@ -47,7 +47,7 @@ namespace DendroGH {
         public DendroMask (DendroVolume vCopy) {
             this.Volume = new DendroVolume (vCopy);
             this.Min = 0;
-            this.Max = 0;
+            this.Max = 1;
             this.Invert = false;
         }
 
@@ -55,27 +55,8 @@ namespace DendroGH {
         /// dispose of mask and release resources
         /// </summary>
         public void Dispose () {
-            Dispose (true);
+            Volume?.Dispose ();
         }
-
-        /// <summary>
-        /// protected implementation of dispose pattern
-        /// </summary>
-        /// <param name="bDisposing">holds value indicating if this was called from dispose or finalizer</param>
-        protected virtual void Dispose (bool bDisposing) {
-                this.Volume.Dispose ();
-
-                if (bDisposing) {
-                    GC.SuppressFinalize (this);
-                }
-            }
-
-            /// <summary>
-            /// destructor
-            /// </summary>
-            ~DendroMask () {
-                Dispose (false);
-            }
 #endregion Constructors
 
 #region Properties
@@ -104,7 +85,9 @@ namespace DendroGH {
                 return this.mMin;
             }
             set {
+                if (Double.IsNaN (value) || Double.IsInfinity (value)) return;
                 this.mMin = value;
+                if (this.mMax < this.mMin) this.mMax = this.mMin;
             }
         }
 
@@ -118,7 +101,8 @@ namespace DendroGH {
                 return this.mMax;
             }
             set {
-                this.mMax = value;
+                if (Double.IsNaN (value) || Double.IsInfinity (value)) return;
+                this.mMax = Math.Max (this.mMin, value);
             }
         }
 
@@ -142,7 +126,7 @@ namespace DendroGH {
         /// <returns>boolean value of mask validity</returns>
         public bool IsValid {
             get {
-                return this.Volume.IsValid;
+                return Volume != null && Volume.IsValid && (float)Min < (float)Max && !float.IsInfinity ((float)Min) && !float.IsInfinity ((float)Max);
             }
         }
 

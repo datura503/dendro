@@ -8,7 +8,7 @@ namespace DendroGH {
         /// <summary>
         /// Initializes a new instance of the MaskParam class.
         /// </summary>
-        public MaskParam () : base (new GH_InstanceDescription ("Mask Volume", "vMask", "Contains a collection of Volume Masks", "Dendro", "_Types")) { }
+        public MaskParam () : base (new GH_InstanceDescription ("Mask Volume", "vMask", "Contains a collection of Volume Masks", DendroGHInfo.Label, "_Types")) { }
 
         /// <summary>
         /// Provides an Icon for the component.

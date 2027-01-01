@@ -1,51 +1,57 @@
 # Dendro
-Dendro is a volumetric modeling plug-in for Grasshopper-3D built on top of the OpenVDB library. It provides multiple ways to wrap points, curves, and meshes as a volumetric data within Grasshopper-3D, allowing you to perform various operations on those volumes. Dendro includes components for boolean, smoothing, offsets, and morphing operations. You can find out more details of its features and download a working version [here](https://www.food4rhino.com/app/dendro)
 
-## Design
+基于 OpenVDB 的 Rhino / Grasshopper 体积建模插件。本项目基于 [ryein/dendro](https://github.com/ryein/dendro) 优化，重点提升计算效率、内存管理和重复运算稳定性。
 
-I have been using the OpenVDB library for a couple years, but needed something to prototype quicker with. I had built a rough version of this for Grasshopper-3D, but decided to package it up nicer and put a release together. Hopefully it is something to build upon and the hope was it could serve as a starting point to add more features and functionality to.
+**版本：1.1.0 · 平台：Windows x64 / Rhino 8 / Grasshopper**
 
-The goal was to make Dendro integrate into Grasshopper-3D as seamlessly as possible. Whereas many voxel solutions require you to think of geometry as living with a bounding box, Dendro makes working with volumes no different than handling any other geometry in Grasshopper-3D. Dendro works with many native Grasshopper-3D components, avoiding the 'blocking' found in other plugins, and allowing you to move in and out of volume operations very quickly.
+## 主要升级
 
-## Installation
+- **内存管理**：修正原生缓冲释放，减少体积、网格及粒子数据的重复复制，清理失败和取消任务的临时结果。
+- **布尔运算**：跳过不必要的重采样，增加对齐缓存和空间范围快速判断，修复重复自并集，减少连续运算的重复整理。
+- **网格输出**：按需生成预览，复用网格缓存，批量构造 Rhino Mesh，减少数据传输和重复法线计算。
+- **建场与调度**：曲线自适应采样，点云和滤镜动态调整任务粒度，使用有界后台任务、取消和内存失败重试。
+- **精度与稳定性**：改进大坐标处理，统一设置与等值面单位，加强输入检查及错误处理。
+- **修复清理**：Volume to Mesh 新增默认关闭的 **Repair / Clean（R）** 开关，处理法线、退化面及符合条件的小壳体。
+- **依赖升级**：使用 OpenVDB 13.2.0，更新 Windows 构建和依赖配置。
 
-Dendro contains two projects, a C++ project for working with OpenVDB and a C# project creating the Grasshopper-3D plugin.
+完整列表见 [60 项优化升级清单](OPTIMIZATIONS.md)。
 
-### DendroAPI (C++)
-OpenVDB and all its dependencies are added to the supplied VCPKG manifest. Upon build, it should automatically download and install everything required.
+## 真实案例性能
 
-##### DendroAPI (C++) on MacOS
+复杂鞋底模型，减面前主壳体达到千万面级。2027 年 1 月 1 日在同一台电脑、相同 GH / 3DM 输入及参数下，各运行一次，由 AutoGH 记录。
 
-Use Homebrew (`brew`) to install the dependencies for the C++ library:
+| Dendro 组件 | 原版 | 1.1.0 | 耗时变化 |
+| --- | ---: | ---: | ---: |
+| 可识别组件累计 | 124.18 秒 | 64.07 秒 | −48.4% |
+| Volume to Mesh | 53.23 秒 | 27.00 秒 | −49.3% |
+| Volume Union | 51.75 秒 | 27.61 秒 | −46.6% |
+| Volume Intersection | 8.40 秒 | 0.59 秒 | −93.0% |
+| Curve To Volume | 6.01 秒 | 3.15 秒 | −47.6% |
+| Offset Volume | 3.14 秒 | 3.61 秒 | +15.0% |
+| Mesh to Volume | 1.36 秒 | 1.65 秒 | +21.3% |
 
-```
-brew install boost cmake c-blosc openvdb tbb zlib
-```
+| 运算阶段 | 原版进程内存峰值 | 1.1.0 进程内存峰值 | 变化 |
+| --- | ---: | ---: | ---: |
+| Volume Union | 24.06 GB | 7.46 GB | −69.0% |
+| Volume to Mesh | 30.23 GB | 11.79 GB | −61.0% |
 
-Run the following from the DendroAPI directory to compile using `cmake`:
+内存为对应阶段的 Rhino 进程私有内存；耗时按日志可识别组件统计，短时组件捕获存在差异。
 
-```
-mkdir build
-cd build
-cmake ..
-make
-```
+## 已知问题
 
-### DendroGH (C#)
-Since there are multiple versions of Rhino, each with their specific SDK, I added the Rhinocommon and Grasshopper-3D libraries as a nuget package in order to let you specifically target your desired Rhino version. That can be changed by `Right-clicking the C# project`, then selecting `Manage Nuget Packages`, clicking the `Installed` tab, `Selecting` your desired package, and finally, changing the `Version` in the right panel.
+该案例两版输出存在几何差异：筛选后的主壳体由 1,704 万面增至 2,149 万面，原因正在调查。上述性能数据包含这一输出差异。薄壁、细杆和孔洞模型请检查结果。
 
-It is targeted for Rhino 8 by default.
+## 使用与构建
 
-##### DendroGH (C#) on MacOS
+保留原版组件名称和原有端口，版本通过 1.1.0 区分。安装前备份并移出旧版，避免相同组件 GUID 重复加载。
 
-* Install .Net Core (currently v8, v6+ is required for Apple Silicon) via brew: `brew install dotnet`
-* Compile with `dotnet build DendroGH.Mac.csproj`
+- [安装说明](INSTALL.md)
+- [源码构建](BUILDING.md)
+- [更新记录](CHANGELOG.md)
 
-## Building
+反馈问题时请提供版本、复现步骤和可分享的最小 GH 文件。
 
-Dendro was built using Microsoft Visual Studio 2022, but you should be able to re-target for other versions. It will also copy all necessary dependency dlls into the output folder to provide an easy reference for where dependency dlls can be found. Make sure to build for "Release" and "x64". You will need to bring "DendroGH.gha" and "DendroAPI.dll" into your Grasshopper library folder.
+## 致谢与许可证
 
-## More Info
-
-Dendro is using OpenVDB. For more information on the library, please visit [here](http://www.openvdb.org/).
+原项目由 **ecr labs** 开发。本项目为独立维护的社区优化版本，保留原作者署名和 [MPL-2.0 许可证](LICENSE)。感谢 Dendro、OpenVDB 及相关依赖的维护者。
 
