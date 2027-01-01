@@ -26,7 +26,7 @@ See the [full list of 60 improvements](OPTIMIZATIONS.en.md).
 
 ## Real-world performance
 
-A complex shoe-sole lattice model, with approximately 21.49 million faces in the optimized version's main shell before mesh reduction.
+A complex shoe-sole model with a main shell containing tens of millions of faces before mesh reduction.
 
 | Dendro component | Original | Optimized: first run | Optimized: repeat run |
 | --- | ---: | ---: | ---: |
