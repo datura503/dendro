@@ -98,15 +98,29 @@ This branch contains 60 source-level improvements covering resource management, 
 | 59 | Upgraded to OpenVDB 13.2.0 and adapted the vcpkg overlay, CMake, Visual Studio and DLL dependency configuration. | [CMakeLists.txt](DendroAPI/CMakeLists.txt), [vcpkg.json](vcpkg.json), [vcpkg overlay](vcpkg-overlays/openvdb/portfile.cmake), [DendroAPI.vcxproj](DendroAPI/DendroAPI.vcxproj), [install-native.ps1](DendroAPI/install-native.ps1) |
 | 60 | Added regression cases for winding and cavities, touching and disjoint Boolean inputs, and small islands, checking geometric deviations and resource handling. | Not included in the published source; tests were removed from the repository for release. |
 
-## Companion changes outside the 60-item list
+## Companion changes outside the list
 
-- The default Mask range for `DendroMask(DendroVolume)` changed from `0–0` to `0–1`, and Min / Max now validate finite values and range: [`DendroMask.cs`](DendroGH/Classes/DendroMask.cs). This changes default Mask behavior; it is not only a performance optimization.
-- Assembly title, product name and version were updated to Dendro 1.1.0; the Grasshopper display name and contact address were also changed to the current repository details: [`AssemblyInfo.cs`](DendroGH/Properties/AssemblyInfo.cs), [`DendroGHInfo.cs`](DendroGH/DendroGHInfo.cs).
-- The C# build now emits a `.gha` file and enables preserialized resource support; the old Rhino 6 debug launch setting and obsolete RhinoCommon binding redirect were removed: [`DendroGH.csproj`](DendroGH/DendroGH.csproj), [`app.config`](DendroGH/app.config).
-- `.gitignore` now excludes local dependencies, build output and release files. This is repository housekeeping and does not change plugin behavior: [`.gitignore`](.gitignore).
-- `VolumeGOO.CastTo()` now returns a copy of the display mesh so callers cannot mutate Dendro's cached mesh: [`VolumeGOO.cs`](DendroGH/Goo/VolumeGOO.cs). This data-isolation behavior is not listed separately today.
-- Regression programs were excluded from the published source as requested. Therefore item 60's tests cannot be opened or rerun directly from the GitHub repository; the test files are archived locally by the maintainer. The local regression sources do not contain an identifiable thin-wall-specific fixture, so thin walls are not listed as covered.
+### Runtime behavior
 
-**Review note:** The `DendroMesh.cpp/.h` files referenced by item 7 remain in the source tree, but were removed from both native CMake and Visual Studio build targets and have no remaining source callers. They are not part of the current plugin runtime path, so they do not provide a runtime performance gain. Deleting these legacy files can be considered separately.
+- The default Mask range for `DendroMask(DendroVolume)` changed from `0–0` to `0–1`, and Min / Max now validate finite values and range: [`DendroMask.cs`](DendroGH/Classes/DendroMask.cs). This changes default Mask behavior, not just performance.
+- `VolumeGOO.CastTo()` now returns a copy of the display mesh so callers cannot mutate Dendro's cached mesh: [`VolumeGOO.cs`](DendroGH/Goo/VolumeGOO.cs).
 
-**Compatibility risk to verify:** Item 42 adds the `Repair / Clean` input, but the code has no explicit migration for old GH archives that contain only the two original inputs. The recent “Input parameter chunk is missing” dialog is consistent with this case, but it has not yet been reproduced with the original GH file. Add old-document parameter migration/loading compatibility and a regression check to the list; do not call old-file compatibility confirmed until that check passes.
+### Plugin metadata and build setup
+
+- Assembly title, product name and version were updated to Dendro 1.1.0; the Grasshopper display name and contact address were also updated: [`AssemblyInfo.cs`](DendroGH/Properties/AssemblyInfo.cs), [`DendroGHInfo.cs`](DendroGH/DendroGHInfo.cs).
+- The C# build now emits a `.gha` file and enables preserialized resource support; it also removes the old Rhino 6 debug launch setting and obsolete RhinoCommon binding redirect: [`DendroGH.csproj`](DendroGH/DendroGH.csproj), [`app.config`](DendroGH/app.config).
+- `.gitignore` excludes local dependencies, build output and release files. This is repository housekeeping, not a plugin behavior change: [`.gitignore`](.gitignore).
+
+### Test coverage
+
+- Regression programs were left out of the published source as requested and are available only in the maintainer's local archive. The local regression sources do not contain a clear thin-wall-specific case, so the checklist no longer claims thin-wall coverage.
+
+## Code review notes
+
+### Legacy mesh container
+
+The `DendroMesh.cpp/.h` files mentioned in item 7 remain in the source tree, but are excluded from both native CMake and Visual Studio build targets and have no source callers. They are not part of the current plugin runtime path and do not provide a runtime speedup. Deleting the legacy files can be decided separately.
+
+### Compatibility with old GH files
+
+Item 42 adds the `Repair / Clean` input, but no explicit migration for old GH archives with only the two original inputs was found. The earlier “Input parameter chunk is missing” message is consistent with this situation, but has not been reproduced using the original GH file. Treat old-file parameter migration and loading as an open verification item until that test passes.

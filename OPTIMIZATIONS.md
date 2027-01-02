@@ -98,15 +98,29 @@
 | 59 | 升级 OpenVDB 13.2.0，适配 vcpkg overlay、CMake、Visual Studio 与 DLL 依赖配置。 | [CMakeLists.txt](DendroAPI/CMakeLists.txt), [vcpkg.json](vcpkg.json), [vcpkg overlay](vcpkg-overlays/openvdb/portfile.cmake), [DendroAPI.vcxproj](DendroAPI/DendroAPI.vcxproj), [install-native.ps1](DendroAPI/install-native.ps1) |
 | 60 | 增加绕序/空腔、接触与分离布尔、小孤岛等回归样例，并检查几何偏差与资源处理。 | 未包含在公开源码中；测试代码已按发布要求从仓库移除。 |
 
-## 清单外的配套改动（不计入 60 项）
+## 清单外的配套改动
 
-- `DendroMask(DendroVolume)` 的默认 Mask 范围从 `0–0` 改为 `0–1`，并对 Min / Max 增加有限值与范围校验：[`DendroMask.cs`](DendroGH/Classes/DendroMask.cs)。这是会影响 Mask 默认行为的修正，不只是性能优化。
-- 插件程序集标题、产品名和版本更新为 Dendro 1.1.0；Grasshopper 显示名称及联系地址也调整为当前仓库信息：[`AssemblyInfo.cs`](DendroGH/Properties/AssemblyInfo.cs)、[`DendroGHInfo.cs`](DendroGH/DendroGHInfo.cs)。
-- C# 构建改为生成 `.gha` 输出并启用预序列化资源支持；同时移除旧 Rhino 6 调试启动路径和过时的 RhinoCommon 绑定重定向：[`DendroGH.csproj`](DendroGH/DendroGH.csproj)、[`app.config`](DendroGH/app.config)。
-- `.gitignore` 增加本地依赖、构建产物和发布文件的忽略规则；这只影响仓库管理，不改变插件运行行为： [`.gitignore`](.gitignore)。
-- `VolumeGOO.CastTo()` 现在返回显示网格的副本，避免调用方改写 Dendro 自己缓存的网格：[`VolumeGOO.cs`](DendroGH/Goo/VolumeGOO.cs)。这是数据隔离行为，清单目前没有单独列出。
-- 回归程序按发布要求没有放入公开源码，因此第 60 项的测试位置无法从 GitHub 仓库直接打开或复跑；相关测试仅在维护者本地归档。核对本地测试后，未找到明确的薄壁专项样例，故没有把薄壁列为已覆盖内容。
+### 运行行为
 
-**审查备注：**第 7 项提到的 `DendroMesh.cpp/.h` 仍留在源码树中，但已从原生 CMake / Visual Studio 编译目标移除，当前没有被其他源码引用。因此它不是当前插件运行路径上的性能优化；这两份遗留文件是否删除，可另行决定。
+- `DendroMask(DendroVolume)` 的默认 Mask 范围从 `0–0` 改为 `0–1`，并对 Min / Max 增加有限值与范围校验：[`DendroMask.cs`](DendroGH/Classes/DendroMask.cs)。这会影响 Mask 默认行为，不只是性能。
+- `VolumeGOO.CastTo()` 现在返回显示网格副本，避免调用方改写 Dendro 的缓存网格：[`VolumeGOO.cs`](DendroGH/Goo/VolumeGOO.cs)。
 
-**待验证的兼容风险：**第 42 项新增了 `Repair / Clean` 输入，但代码中没有看到针对旧 GH 存档（只有两个旧输入）的显式升级迁移处理。最近的“Input parameter chunk is missing”弹窗与此情况吻合，但还没有在原始 GH 文件上复现确认。清单应补上“旧 GH 文件参数迁移/读取兼容”及其回归验证；在验证前，不应把旧文件兼容当成已确认。
+### 插件信息与构建
+
+- 程序集标题、产品名和版本更新为 Dendro 1.1.0；Grasshopper 显示名称和联系地址也已调整：[`AssemblyInfo.cs`](DendroGH/Properties/AssemblyInfo.cs)、[`DendroGHInfo.cs`](DendroGH/DendroGHInfo.cs)。
+- C# 构建现在生成 `.gha` 并启用预序列化资源支持，同时移除旧 Rhino 6 调试启动路径和过时的 RhinoCommon 绑定重定向：[`DendroGH.csproj`](DendroGH/DendroGH.csproj)、[`app.config`](DendroGH/app.config)。
+- `.gitignore` 增加本地依赖、构建产物和发布文件的忽略规则；这只影响仓库管理，不改变插件运行行为：[`.gitignore`](.gitignore)。
+
+### 测试范围
+
+- 回归程序按发布要求没有放入公开源码，测试只能在维护者本地归档中查看和运行。核对这些测试后，没有找到明确的薄壁专项样例，因此清单不再把薄壁列为已覆盖项。
+
+## 代码核对备注
+
+### 遗留网格容器
+
+第 7 项涉及的 `DendroMesh.cpp/.h` 仍在源码树中，但已从 CMake 和 Visual Studio 原生编译目标移除，且没有其他源码引用。因此它们不是当前插件运行路径上的性能优化；是否删除这两份遗留文件可另行决定。
+
+### 旧 GH 文件兼容
+
+第 42 项新增了 `Repair / Clean` 输入，但没有看到针对旧 GH 存档（只有两个原有输入）的显式迁移处理。之前出现的 “Input parameter chunk is missing” 提示与此情况相符，但还未用原始 GH 文件复现确认。建议把旧文件参数迁移和读取兼容列为待验证工作，在实测通过前不要视为已确认。
