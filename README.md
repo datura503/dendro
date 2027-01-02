@@ -71,7 +71,7 @@
 
 ### 致谢与许可证
 
-原项目由 **ecr labs** 开发。本项目为独立维护的社区优化版本，保留原作者署名和 [MPL-2.0 许可证](LICENSE)。感谢 Dendro、OpenVDB 及相关依赖的维护者。
+原项目由 **ecr labs** 开发。本项目基于原版 Dendro 进行优化，保留原作者署名和 [MPL-2.0 许可证](LICENSE)，并希望将这些改进贡献回上游项目。感谢 Dendro、OpenVDB 及相关依赖的维护者。
 
 ---
 
@@ -140,5 +140,5 @@ When reporting an issue, include the version, reproduction steps and a minimal G
 
 ### Credits and license
 
-The original project was developed by **ecr labs**. This is an independently maintained community optimization fork that retains the original attribution and [MPL-2.0 license](LICENSE). Thanks to the maintainers of Dendro, OpenVDB and its dependencies.
+The original project was developed by **ecr labs**. This project improves the original Dendro and retains its attribution and [MPL-2.0 license](LICENSE). These improvements are intended for contribution back to the upstream project. Thanks to the maintainers of Dendro, OpenVDB and its dependencies.
 
